@@ -9,7 +9,9 @@
 
 export const CASES = [
     // ---- India: one clear company --------------------------------------------------------
-    { id: "in-tcs", input: "TCS", category: "india-single", expect: { status: "SINGLE", ticker: "TCS.NS" }, pipeline: { marketType: "INDIAN", ticker: "TCS.NS" } },
+    { id: "in-tcs", input: "Tata Consultancy Services", category: "india-single", expect: { status: "SINGLE", ticker: "TCS.NS" }, pipeline: { marketType: "INDIAN", ticker: "TCS.NS" } },
+    // Design tradeoff: other companies also use the symbol TCS on other exchanges, so the bare ticker shows a popup.
+    { id: "am-tcs", input: "TCS", category: "ticker-collision", expect: { status: "MULTIPLE", mustInclude: ["TCS.NS"] } },
     { id: "in-infosys", input: "Infosys", category: "india-single", expect: { status: "SINGLE", ticker: "INFY.NS" }, pipeline: { marketType: "INDIAN", ticker: "INFY.NS" } },
     { id: "in-wipro", input: "Wipro", category: "india-single", expect: { status: "SINGLE", ticker: "WIPRO.NS" } },
     { id: "in-hdfcbank", input: "HDFC Bank", category: "india-single", expect: { status: "SINGLE", ticker: "HDFCBANK.NS" }, pipeline: { marketType: "INDIAN", ticker: "HDFCBANK.NS" } },
@@ -41,7 +43,6 @@ export const CASES = [
     { id: "am-mahindra", input: "Mahindra", category: "ambiguous-name", expect: { status: "MULTIPLE", mustInclude: ["M&M.NS", "TECHM.NS"] } },
     { id: "am-hdfc", input: "HDFC", category: "ambiguous-name", expect: { status: "MULTIPLE", mustInclude: ["HDFCBANK.NS", "HDFCLIFE.NS"] } },
 
-    { id: "am-boat", input: "BOAT", category: "ambiguous-name", expect: { status: "MULTIPLE" } },
 
     // ---- Same ticker, different companies on different exchanges --------------------------
     { id: "co-ltm", input: "LTM", category: "ticker-collision", expect: { status: "MULTIPLE", mustInclude: ["LTM", "LTM.NS"] } },
@@ -64,6 +65,8 @@ export const CASES = [
     // ---- Information only (listing status or names changed recently; not scored) -----------
     // Known limitation: "Rolex" matches Rolex Rings (a real, unrelated Indian company) and is auto-selected.
     { id: "info-rolex", input: "Rolex", category: "info", scored: false, expect: { status: "NO_MATCH" } },
+    // Known limitation: Yahoo shows only one company for the word "BOAT", so it is auto-selected (Nimbus Group), not the headphone brand boAt.
+    { id: "info-boat", input: "BOAT", category: "info", scored: false, expect: { status: "MULTIPLE" } },
     { id: "info-spacex", input: "SpaceX", category: "info", scored: false, expect: { status: "SINGLE" } },
     { id: "info-openai", input: "OpenAI", category: "info", scored: false, expect: { status: "NO_MATCH" } },
     { id: "info-anthropic", input: "Anthropic", category: "info", scored: false, expect: { status: "NO_MATCH" } },

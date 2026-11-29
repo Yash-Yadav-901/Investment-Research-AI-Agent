@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "date": "2026-11-29",
+    "model": "openai/gpt-oss-120b",
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 1,
+      "errors": 0,
+      "passed": 1,
+      "accuracy": 100,
+      "statusAccuracy": 100,
+      "tickerAccuracy": 100,
+      "tickerChecks": 1,
+      "collisionDetection": null,
+      "collisionChecks": 0,
+      "falsePopupRate": 0,
+      "missedCollisions": 0,
+      "byCategory": {
+        "global-single": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": null
+  },
+  "resolveRows": [
+    {
+      "id": "gl-tsla",
+      "input": "Tesla",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TSLA",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": []
+}

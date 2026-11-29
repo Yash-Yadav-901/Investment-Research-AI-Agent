@@ -1,6 +1,6 @@
 {
   "meta": {
-    "date": "2026-11-27",
+    "date": "2026-11-29",
     "model": "openai/gpt-oss-120b",
     "dryRun": false
   },
@@ -8,19 +8,23 @@
     "resolve": {
       "scoredCases": 32,
       "errors": 0,
-      "passed": 30,
-      "accuracy": 93.8,
-      "statusAccuracy": 93.8,
+      "passed": 32,
+      "accuracy": 100,
+      "statusAccuracy": 100,
       "tickerAccuracy": 100,
-      "tickerChecks": 19,
+      "tickerChecks": 21,
       "collisionDetection": 100,
-      "collisionChecks": 5,
-      "falsePopupRate": 4.8,
+      "collisionChecks": 6,
+      "falsePopupRate": 0,
       "missedCollisions": 0,
       "byCategory": {
         "india-single": {
           "total": 10,
-          "passed": 8
+          "passed": 10
+        },
+        "ticker-collision": {
+          "total": 3,
+          "passed": 3
         },
         "global-single": {
           "total": 7,
@@ -31,12 +35,8 @@
           "passed": 1
         },
         "ambiguous-name": {
-          "total": 4,
-          "passed": 4
-        },
-        "ticker-collision": {
-          "total": 2,
-          "passed": 2
+          "total": 3,
+          "passed": 3
         },
         "explicit-ticker": {
           "total": 4,
@@ -52,31 +52,64 @@
         }
       }
     },
-    "pipeline": null
+    "pipeline": {
+      "runs": 12,
+      "successRate": 100,
+      "schemaValidRate": 100,
+      "passRate": 100,
+      "privateGuardrails": {
+        "runs": 2,
+        "passed": 2
+      },
+      "avgMetricsFilled": 7.9,
+      "publicRuns": 9,
+      "latencySec": {
+        "mean": 7.3,
+        "median": 6.5,
+        "p95": 12.6
+      },
+      "stability": null
+    }
   },
   "resolveRows": [
     {
       "id": "in-tcs",
-      "input": "TCS",
+      "input": "Tata Consultancy Services",
       "category": "india-single",
       "scored": true,
       "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TCS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tcs",
+      "input": "TCS",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
       "got": "MULTIPLE",
       "tickerGot": null,
       "candidatesGot": [
         "TCS.NS",
-        "TCS.TO",
-        "TCS.HA"
+        "TCS.TO"
       ],
       "checks": {
-        "status": false
+        "status": true,
+        "includes": true
       },
-      "pass": false,
-      "falsePopup": true,
+      "pass": true,
+      "falsePopup": false,
       "missedCollision": false,
-      "failed": [
-        "status"
-      ]
+      "failed": []
     },
     {
       "id": "in-infosys",
@@ -174,18 +207,17 @@
       "category": "india-single",
       "scored": true,
       "expected": "SINGLE",
-      "got": "NO_MATCH",
-      "tickerGot": null,
+      "got": "SINGLE",
+      "tickerGot": "TITAN.NS",
       "candidatesGot": null,
       "checks": {
-        "status": false
+        "status": true,
+        "ticker": true
       },
-      "pass": false,
+      "pass": true,
       "falsePopup": false,
       "missedCollision": false,
-      "failed": [
-        "status"
-      ]
+      "failed": []
     },
     {
       "id": "in-asianpaints",
@@ -396,8 +428,8 @@
         "TCS.NS",
         "TATASTEEL.NS",
         "TMPV.NS",
-        "TATAPOWER.NS",
-        "TMCV.NS"
+        "TMCV.NS",
+        "TATAPOWER.NS"
       ],
       "checks": {
         "status": true,
@@ -418,8 +450,8 @@
       "tickerGot": null,
       "candidatesGot": [
         "TECHM.NS",
-        "KOTAKBANK.NS",
         "M&M.NS",
+        "KOTAKBANK.NS",
         "M&MFIN.NS"
       ],
       "checks": {
@@ -441,31 +473,12 @@
       "tickerGot": null,
       "candidatesGot": [
         "HDFCBANK.NS",
+        "HDFCAMC.NS",
         "HDFCLIFE.NS"
       ],
       "checks": {
         "status": true,
         "includes": true
-      },
-      "pass": true,
-      "falsePopup": false,
-      "missedCollision": false,
-      "failed": []
-    },
-    {
-      "id": "am-boat",
-      "input": "BOAT",
-      "category": "ambiguous-name",
-      "scored": true,
-      "expected": "MULTIPLE",
-      "got": "MULTIPLE",
-      "tickerGot": null,
-      "candidatesGot": [
-        "BOAT.JK",
-        "BOAT.ST"
-      ],
-      "checks": {
-        "status": true
       },
       "pass": true,
       "falsePopup": false,
@@ -674,6 +687,25 @@
       ]
     },
     {
+      "id": "info-boat",
+      "input": "BOAT",
+      "category": "info",
+      "scored": false,
+      "expected": "MULTIPLE",
+      "got": "SINGLE",
+      "tickerGot": "BOAT.ST",
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": true,
+      "failed": [
+        "status"
+      ]
+    },
+    {
       "id": "info-spacex",
       "input": "SpaceX",
       "category": "info",
@@ -816,5 +848,272 @@
       "failed": []
     }
   ],
-  "pipelineRows": []
+  "pipelineRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 7918,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 80,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-infosys",
+      "input": "Infosys",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6621,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-hdfcbank",
+      "input": "HDFC Bank",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 5162,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 68,
+      "metricsFilled": 7,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-reliance",
+      "input": "Reliance Industries",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 5591,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 78,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-apple",
+      "input": "Apple",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6168,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 78,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6462,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 12571,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "group": "public",
+      "run": 1,
+      "ms": 9693,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 80,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "group": "public",
+      "run": 1,
+      "ms": 7539,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-cargill",
+      "input": "Cargill",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 5498,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 12,
+      "metricsFilled": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 4790,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 12,
+      "metricsFilled": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "fk-xyz",
+      "input": "Xyzabc Holdings",
+      "category": "fake",
+      "group": "fake",
+      "run": 1,
+      "ms": 9736,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 15,
+      "metricsFilled": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "decisionPass": true
+      },
+      "pass": true,
+      "failed": []
+    }
+  ]
 }

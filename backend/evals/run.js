@@ -40,17 +40,17 @@ async function liveDrivers() {
     // same search logic as src/services/resolveCompany.js, but without Redis (so results are fresh)
     async function searchQuotes(q) {
         const first = await searchOnce(q);
-        if (!first.failed) return first;
-        await sleep(2000); // Yahoo sometimes fails on the first call (cookie setup); retry once
-        return searchOnce(q);
+        if (!first.failed && first.quotes.length > 0) return first;
+        // Yahoo sometimes fails or returns nothing under load; wait and retry once before believing "no match"
+        await sleep(2500);
+        const second = await searchOnce(q);
+        return second.failed && !first.failed ? first : second;
     }
 
     async function searchOnce(q) {
         const queries = [q];
         const words = q.split(/\s+/).filter(Boolean);
-        if (words.length >= 2) {
-            queries.push(words.join(""));
-        }
+        if (words.length >= 2) queries.push(words.join("")); // same as production: "Physics Wallah" -> "PhysicsWallah"
         if (!q.includes(".") && !/\s/.test(q) && q.length <= 15) queries.push(`${q}.NS`);
         let failures = 0;
         const lists = await Promise.all(
@@ -170,7 +170,7 @@ async function main() {
             : "";
         const mark = row.got === "ERROR" ? "ERR " : !row.scored ? "INFO" : row.pass ? "PASS" : "FAIL";
         console.log(`${mark}  ${c.input.padEnd(20)} expected ${row.expected.padEnd(9)} got ${row.got.padEnd(8)} ${detail}`);
-        if (!DRY) await sleep(400); // be gentle with Yahoo
+        if (!DRY) await sleep(1000); // be gentle with Yahoo (it returns empty or partial results when hit too fast)
     }
 
     let pipelineRows = [];

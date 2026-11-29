@@ -134,11 +134,9 @@ export function decide(input, quotes) {
     // 4. name search (e.g. "Tata", "Apple", "HDFC Bank")
     const qTokens = nameTokens(q);
     const qWords = q.split(/\s+/).filter(Boolean);
-    if (qWords.length >= 2) {
-        qTokens.push(qWords.join("").toLowerCase());
-    }
+    const joined = qWords.length >= 2 ? qWords.join("").toLowerCase() : null;
     const relevant = equities.filter(
-        (e) => e.tokens.some((t) => qTokens.includes(t)) || symbolBase(e.symbol) === qLower
+        (e) => e.tokens.some((t) => qTokens.includes(t) || t === joined) || symbolBase(e.symbol) === qLower
     );
     if (relevant.length === 0) return { status: "NO_MATCH" };
 
