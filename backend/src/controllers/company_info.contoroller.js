@@ -70,8 +70,9 @@ const createCompanyInfo = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Workspace ID is required");
     }
     
+    const parsedWorkspaceId = parseInt(workspaceId);
     const workspaceExists = await prisma.workspace.findUnique({
-        where: { id: parseInt(workspaceId) }
+        where: { id: parsedWorkspaceId }
     });
 
     if (!workspaceExists || workspaceExists.ownerId !== userId) {
@@ -79,7 +80,8 @@ const createCompanyInfo = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Workspace not found");
     }
 
-    const key = ticker ? `companyInfo:${ticker.toLowerCase()}` : getCompanyCacheKey(company_name);
+    const baseKey = ticker ? `companyInfo:${ticker.toLowerCase()}` : getCompanyCacheKey(company_name);
+    const key = `${baseKey}:${userId}:${parsedWorkspaceId}`;
 
     const redisData = await redisClient.get(key);
     if (redisData) {
@@ -121,8 +123,8 @@ const createCompanyInfo = asyncHandler(async (req, res) => {
 
         // Invalidate workspace cache
         try {
-            await redisClient.del(`workspace:${parseInt(workspaceId)}`);
-            console.log(`[Company] Invalidated cache for workspace:${parseInt(workspaceId)}`);
+            await redisClient.del(`workspace:${userId}:${parsedWorkspaceId}`);
+            console.log(`[Company] Invalidated cache for workspace:${userId}:${parsedWorkspaceId}`);
         } catch (err) {
             console.error("Redis deletion error:", err);
         }
@@ -184,12 +186,12 @@ const updateCompanyInfo = asyncHandler(async (req, res) => {
 
         // Invalidate company cache and workspace cache
         try {
-            await redisClient.del(key);
+            await redisClient.del(`${key}:${userId}:${companyExists.workspaceId}`);
             if (storedTicker) {
-                await redisClient.del(`companyInfo:${storedTicker.toLowerCase()}`);
+                await redisClient.del(`companyInfo:${storedTicker.toLowerCase()}:${userId}:${companyExists.workspaceId}`);
             }
-            await redisClient.del(`workspace:${companyExists.workspaceId}`);
-            console.log(`[Company] Invalidated cache for ${key}, ticker ${storedTicker || "none"}, and workspace:${companyExists.workspaceId}`);
+            await redisClient.del(`workspace:${userId}:${companyExists.workspaceId}`);
+            console.log(`[Company] Invalidated cache for ${key}, ticker ${storedTicker || "none"}, and workspace:${userId}:${companyExists.workspaceId}`);
         } catch (err) {
             console.error("Redis deletion error:", err);
         }
@@ -244,12 +246,12 @@ const removeCompanyInfo = asyncHandler(async (req, res) => {
 
         // Invalidate company cache and workspace cache
         try {
-            await redisClient.del(key);
+            await redisClient.del(`${key}:${userId}:${companyExists.workspaceId}`);
             if (storedTicker) {
-                await redisClient.del(`companyInfo:${storedTicker.toLowerCase()}`);
+                await redisClient.del(`companyInfo:${storedTicker.toLowerCase()}:${userId}:${companyExists.workspaceId}`);
             }
-            await redisClient.del(`workspace:${companyExists.workspaceId}`);
-            console.log(`[Company] Invalidated cache for ${key}, ticker ${storedTicker || "none"}, and workspace:${companyExists.workspaceId}`);
+            await redisClient.del(`workspace:${userId}:${companyExists.workspaceId}`);
+            console.log(`[Company] Invalidated cache for ${key}, ticker ${storedTicker || "none"}, and workspace:${userId}:${companyExists.workspaceId}`);
         } catch (err) {
             console.error("Redis deletion error:", err);
         }

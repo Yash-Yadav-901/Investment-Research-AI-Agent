@@ -98,6 +98,8 @@ temp/
 # Local .terraform directories and provider binaries
 **/.terraform/
 .terraform/
+terraform-new-account/
+
 
 # State files (contain private/public IP addresses, secrets, AWS resource IDs)
 *.tfstate

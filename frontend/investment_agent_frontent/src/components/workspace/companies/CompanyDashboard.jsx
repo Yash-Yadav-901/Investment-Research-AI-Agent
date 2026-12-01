@@ -130,62 +130,24 @@ export default function CompanyDashboard({ data }) {
         );
     }
 
-    const callGroq = async (userPrompt, currentHistory) => {
-        const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-        const modelName = import.meta.env.VITE_GROQ_MODEL || "llama-3.3-70b-versatile";
-        const companyName = payload.metadata?.companyName || "the company";
+    const callChatApi = async (userPrompt, currentHistory) => {
+        const companyId = data?.id;
+        if (!companyId) {
+            throw new Error("Company ID is missing.");
+        }
 
-        const systemPrompt = `You are a professional financial analyst AI assistant. You have access to this real-time Deep Report Dashboard payload for ${companyName}:
-${JSON.stringify(payload, null, 2)}
-
-Provide analytical, helpful, and concise answers based strictly on the provided payload. Avoid speculative claims not represented in the data. If the user asks general questions outside this context, anchor the answer back to the current company data. and if the user`;
-
-        const formattedHistory = currentHistory.map(msg => ({
+        const formattedHistory = currentHistory.slice(-6).map(msg => ({
             role: msg.sender === 'user' ? 'user' : 'assistant',
-            content: msg.text
+            content: String(msg.text || "").slice(0, 1000)
         }));
 
-        const payloadBody = {
-            model: modelName,
-            messages: [
-                { role: "system", content: systemPrompt },
-                ...formattedHistory,
-                { role: "user", content: userPrompt }
-            ],
-            temperature: 0.2
-        };
+        const response = await axiosInstance.post("/api/v1/chat", {
+            companyId,
+            message: userPrompt,
+            history: formattedHistory
+        });
 
-        let attempts = 0;
-        const maxRetries = 3;
-
-        const executeCall = async () => {
-            const response = await fetch(`https://api.groq.com/openai/v1/chat/completions`, {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${apiKey}`
-                },
-                body: JSON.stringify(payloadBody)
-            });
-            if (!response.ok) {
-                const errData = await response.json().catch(() => ({}));
-                throw new Error(errData.error?.message || "Groq request failed");
-            }
-            return response.json();
-        };
-
-        while (attempts < maxRetries) {
-            try {
-                const result = await executeCall();
-                return result.choices?.[0]?.message?.content || "No response details generated.";
-            } catch (err) {
-                attempts++;
-                if (attempts >= maxRetries) {
-                    throw err;
-                }
-                await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempts) * 1000));
-            }
-        }
+        return response.data?.data?.reply || "No response details generated.";
     };
 
     const handleSendMessage = async (e) => {
@@ -198,13 +160,16 @@ Provide analytical, helpful, and concise answers based strictly on the provided 
         setIsTyping(true);
 
         try {
-            const answer = await callGroq(userMessage.text, chatMessages);
+            const answer = await callChatApi(userMessage.text, chatMessages);
             setChatMessages(prev => [...prev, { sender: "assistant", text: answer }]);
         } catch (err) {
             console.error("Chat message error:", err);
+            const status = err.response?.status;
             let message = "Failed to get response from assistant.";
-            if (err.message?.includes("rate_limit_exceeded") || err.message?.includes("429")) {
-                message = "Rate limit reached. Please wait a moment.";
+            if (status === 429) {
+                message = err.response?.data?.message || "Rate limit reached. Please wait a moment.";
+            } else if (err.response?.data?.message) {
+                message = err.response.data.message;
             } else if (err.message) {
                 message = err.message;
             }

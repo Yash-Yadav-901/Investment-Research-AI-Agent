@@ -16,8 +16,8 @@ const generateReport = asyncHandler(async (req, res) => {
         throw new ApiError(401, "Unauthorized");
     }
 
-    const companyId = parseInt(req.params.companyId);
-    if (isNaN(companyId)) {
+    const companyId = Number(req.params.companyId);
+    if (!Number.isInteger(companyId) || companyId <= 0) {
         throw new ApiError(400, "Invalid company ID");
     }
 

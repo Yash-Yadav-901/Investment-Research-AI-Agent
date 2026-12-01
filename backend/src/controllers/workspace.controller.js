@@ -129,8 +129,8 @@ const updateWorkspaceName = asyncHandler(async (req, res) => {
         // Invalidate workspaces list and workspace detail caches
         try {
             await redisClient.del(`workspaces:${userId}`);
-            await redisClient.del(`workspace:${parsedId}`);
-            console.log(`[Workspace] Cache invalidated for workspaces:${userId} and workspace:${parsedId}`);
+            await redisClient.del(`workspace:${userId}:${parsedId}`);
+            console.log(`[Workspace] Cache invalidated for workspaces:${userId} and workspace:${userId}:${parsedId}`);
         } catch (err) {
             console.error("Redis deletion error:", err);
         }
@@ -180,8 +180,8 @@ const deleteWorkspace = asyncHandler(async (req, res) => {
         // Invalidate workspaces list and workspace detail caches
         try {
             await redisClient.del(`workspaces:${userId}`);
-            await redisClient.del(`workspace:${parsedWorkspaceId}`);
-            console.log(`[Workspace] Cache invalidated for workspaces:${userId} and workspace:${parsedWorkspaceId}`);
+            await redisClient.del(`workspace:${userId}:${parsedWorkspaceId}`);
+            console.log(`[Workspace] Cache invalidated for workspaces:${userId} and workspace:${userId}:${parsedWorkspaceId}`);
         } catch (err) {
             console.error("Redis deletion error:", err);
         }
@@ -206,8 +206,8 @@ const getWorkspaceAndCompaniesByWorkspaceId = asyncHandler(async (req, res) => {
         throw new ApiError(401, "Unauthorized");
     }
 
-    const parsedWorkspaceId = parseInt(workspaceId);
-    if (isNaN(parsedWorkspaceId)) {
+    const parsedWorkspaceId = Number(workspaceId);
+    if (!Number.isInteger(parsedWorkspaceId) || parsedWorkspaceId <= 0) {
         throw new ApiError(400, "Workspace ID must be a number");
     }
 
@@ -221,7 +221,7 @@ const getWorkspaceAndCompaniesByWorkspaceId = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Workspace not found");
     }
 
-    const cacheKey = `workspace:${parsedWorkspaceId}`;
+    const cacheKey = `workspace:${userId}:${parsedWorkspaceId}`;
     try {
         const cachedWorkspace = await redisClient.get(cacheKey);
         if (cachedWorkspace) {
