@@ -54,7 +54,7 @@ export function scoreResolve(testCase, result) {
 /* ------------------------------ pipeline scoring ------------------------------ */
 
 // outcome = { ok, error, report, schemaValid, ms }
-export function scorePipeline(testCase, outcome, runIndex = 1) {
+export function scorePipeline(testCase, outcome, runIndex = 1, yahooRef = null) {
     const exp = testCase.pipeline ?? {};
     const group = exp.private ? "private" : exp.expectPass ? "fake" : "public";
     const row = {
@@ -90,6 +90,21 @@ export function scorePipeline(testCase, outcome, runIndex = 1) {
         if (exp.marketType) row.checks.marketType = r.metadata?.marketType === exp.marketType;
         const allowed = exp.tickerAnyOf ?? (exp.ticker ? [exp.ticker] : null);
         if (allowed) row.checks.ticker = allowed.map(up).includes(up(r.metadata?.ticker));
+        if (yahooRef !== null) {
+            const refMcap = yahooRef?.marketCap;
+            const repMcap = m.marketCap;
+            row.yahooMarketCap = typeof refMcap === "number" ? refMcap : null;
+            row.yahooPrice = typeof yahooRef?.price === "number" ? yahooRef.price : null;
+            row.reportMarketCap = typeof repMcap === "number" ? repMcap : null;
+            if (typeof refMcap === "number" && refMcap > 0 && typeof repMcap === "number" && repMcap > 0) {
+                const relDiff = Math.abs(repMcap - refMcap) / refMcap;
+                row.marketCapDiffPct = Number((relDiff * 100).toFixed(2));
+                row.checks.marketCapWithin10Pct = relDiff <= 0.10;
+            } else {
+                row.marketCapDiffPct = null;
+                row.checks.marketCapWithin10Pct = false;
+            }
+        }
     }
 
     row.pass = Object.values(row.checks).every(Boolean);

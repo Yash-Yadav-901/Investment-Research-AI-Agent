@@ -87,7 +87,23 @@ async function liveDrivers() {
             return { ok: false, error: String(e?.message ?? e).slice(0, 160), ms: Date.now() - t0 };
         }
     }
-    return { searchQuotes, runPipeline };
+
+    async function fetchYahooQuote(ticker) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                const q = await yahoo.quote(ticker);
+                const marketCap = typeof q?.marketCap === "number" ? q.marketCap : null;
+                const price = typeof q?.regularMarketPrice === "number" ? q.regularMarketPrice : null;
+                if (marketCap !== null || price !== null) {
+                    return { marketCap, price };
+                }
+            } catch {}
+            if (attempt === 0) await sleep(1000);
+        }
+        return { marketCap: null, price: null };
+    }
+
+    return { searchQuotes, runPipeline, fetchYahooQuote };
 }
 
 /* ------------------------------- dry-run drivers ------------------------------ */
@@ -193,11 +209,23 @@ async function main() {
         for (let i = 0; i < jobs.length; i++) {
             const { c, args, k } = jobs[i];
             const outcome = await drivers.runPipeline(args);
-            const row = scorePipeline(c, outcome, k);
+            const isPublic = !c.pipeline.private && !c.pipeline.expectPass;
+            let yahooRef = null;
+            if (isPublic && outcome.ok && drivers.fetchYahooQuote) {
+                const refTicker =
+                    outcome.report?.metadata?.ticker && outcome.report.metadata.ticker !== "UNKNOWN"
+                        ? outcome.report.metadata.ticker
+                        : args.ticker;
+                if (refTicker) yahooRef = await drivers.fetchYahooQuote(refTicker);
+            }
+            const row = scorePipeline(c, outcome, k, yahooRef);
             pipelineRows.push(row);
             const mark = row.pass ? "PASS" : "FAIL";
+            const mcapInfo = yahooRef
+                ? `  mcap=${row.reportMarketCap ?? "null"} vs yahoo=${row.yahooMarketCap ?? "null"} (${row.marketCapDiffPct ?? "n/a"}%, yahooPrice=${row.yahooPrice ?? "null"})`
+                : "";
             console.log(
-                `${mark}  ${c.input.padEnd(20)} run ${k}  ${row.ok ? `${row.decision} ${row.confidence}%  metrics ${row.metricsFilled}/8  ${(row.ms / 1000).toFixed(1)}s` : `ERROR: ${row.error}`}${row.pass ? "" : `  failed: ${row.failed.join(", ")}`}`
+                `${mark}  ${c.input.padEnd(20)} run ${k}  ${row.ok ? `${row.decision} ${row.confidence}%  metrics ${row.metricsFilled}/8  ${(row.ms / 1000).toFixed(1)}s${mcapInfo}` : `ERROR: ${row.error}`}${row.pass ? "" : `  failed: ${row.failed.join(", ")}`}`
             );
             if (i < jobs.length - 1 && DELAY_SEC > 0) await sleep(DELAY_SEC * 1000);
         }

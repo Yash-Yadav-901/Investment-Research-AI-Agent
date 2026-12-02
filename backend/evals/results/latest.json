@@ -1,6 +1,6 @@
 {
   "meta": {
-    "date": "2026-11-29",
+    "date": "2026-12-02",
     "model": "openai/gpt-oss-120b",
     "dryRun": false
   },
@@ -8,11 +8,11 @@
     "resolve": {
       "scoredCases": 32,
       "errors": 0,
-      "passed": 32,
-      "accuracy": 100,
-      "statusAccuracy": 100,
+      "passed": 31,
+      "accuracy": 96.9,
+      "statusAccuracy": 96.9,
       "tickerAccuracy": 100,
-      "tickerChecks": 21,
+      "tickerChecks": 20,
       "collisionDetection": 100,
       "collisionChecks": 6,
       "falsePopupRate": 0,
@@ -20,7 +20,7 @@
       "byCategory": {
         "india-single": {
           "total": 10,
-          "passed": 10
+          "passed": 9
         },
         "ticker-collision": {
           "total": 3,
@@ -64,9 +64,9 @@
       "avgMetricsFilled": 7.9,
       "publicRuns": 9,
       "latencySec": {
-        "mean": 7.3,
-        "median": 6.5,
-        "p95": 12.6
+        "mean": 7.7,
+        "median": 7.1,
+        "p95": 11.8
       },
       "stability": null
     }
@@ -261,17 +261,18 @@
       "category": "india-single",
       "scored": true,
       "expected": "SINGLE",
-      "got": "SINGLE",
-      "tickerGot": "MARUTI.NS",
+      "got": "NO_MATCH",
+      "tickerGot": null,
       "candidatesGot": null,
       "checks": {
-        "status": true,
-        "ticker": true
+        "status": false
       },
-      "pass": true,
+      "pass": false,
       "falsePopup": false,
       "missedCollision": false,
-      "failed": []
+      "failed": [
+        "status"
+      ]
     },
     {
       "id": "gl-apple",
@@ -692,18 +693,19 @@
       "category": "info",
       "scored": false,
       "expected": "MULTIPLE",
-      "got": "SINGLE",
-      "tickerGot": "BOAT.ST",
-      "candidatesGot": null,
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "BOAT.JK",
+        "BOAT.ST"
+      ],
       "checks": {
-        "status": false
+        "status": true
       },
-      "pass": false,
+      "pass": true,
       "falsePopup": false,
-      "missedCollision": true,
-      "failed": [
-        "status"
-      ]
+      "missedCollision": false,
+      "failed": []
     },
     {
       "id": "info-spacex",
@@ -800,16 +802,18 @@
       "category": "info",
       "scored": false,
       "expected": "SINGLE",
-      "got": "SINGLE",
-      "tickerGot": "FB3.DE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
       "candidatesGot": null,
       "checks": {
-        "status": true
+        "status": false
       },
-      "pass": true,
+      "pass": false,
       "falsePopup": false,
       "missedCollision": false,
-      "failed": []
+      "failed": [
+        "status"
+      ]
     },
     {
       "id": "info-zomato",
@@ -855,19 +859,24 @@
       "category": "india-single",
       "group": "public",
       "run": 1,
-      "ms": 7918,
+      "ms": 10159,
       "ok": true,
       "error": null,
       "decision": "INVEST",
-      "confidence": 80,
+      "confidence": 85,
       "metricsFilled": 8,
       "checks": {
         "ran": true,
         "schema": true,
         "enoughData": true,
         "marketType": true,
-        "ticker": true
+        "ticker": true,
+        "marketCapWithin10Pct": true
       },
+      "yahooMarketCap": 9125901631488,
+      "yahooPrice": 2522.3,
+      "reportMarketCap": 9125901631488,
+      "marketCapDiffPct": 0,
       "pass": true,
       "failed": []
     },
@@ -877,19 +886,24 @@
       "category": "india-single",
       "group": "public",
       "run": 1,
-      "ms": 6621,
+      "ms": 6687,
       "ok": true,
       "error": null,
-      "decision": "INVEST",
-      "confidence": 70,
+      "decision": "PASS",
+      "confidence": 65,
       "metricsFilled": 8,
       "checks": {
         "ran": true,
         "schema": true,
         "enoughData": true,
         "marketType": true,
-        "ticker": true
+        "ticker": true,
+        "marketCapWithin10Pct": true
       },
+      "yahooMarketCap": 4682235248640,
+      "yahooPrice": 1156,
+      "reportMarketCap": 4682235248640,
+      "marketCapDiffPct": 0,
       "pass": true,
       "failed": []
     },
@@ -899,10 +913,10 @@
       "category": "india-single",
       "group": "public",
       "run": 1,
-      "ms": 5162,
+      "ms": 7089,
       "ok": true,
       "error": null,
-      "decision": "PASS",
+      "decision": "INVEST",
       "confidence": 68,
       "metricsFilled": 7,
       "checks": {
@@ -910,8 +924,13 @@
         "schema": true,
         "enoughData": true,
         "marketType": true,
-        "ticker": true
+        "ticker": true,
+        "marketCapWithin10Pct": true
       },
+      "yahooMarketCap": 13245459988480,
+      "yahooPrice": 858.15,
+      "reportMarketCap": 13245459988480,
+      "marketCapDiffPct": 0,
       "pass": true,
       "failed": []
     },
@@ -921,7 +940,7 @@
       "category": "india-single",
       "group": "public",
       "run": 1,
-      "ms": 5591,
+      "ms": 7313,
       "ok": true,
       "error": null,
       "decision": "INVEST",
@@ -932,8 +951,13 @@
         "schema": true,
         "enoughData": true,
         "marketType": true,
-        "ticker": true
+        "ticker": true,
+        "marketCapWithin10Pct": true
       },
+      "yahooMarketCap": 18256658169856,
+      "yahooPrice": 1349.1,
+      "reportMarketCap": 18256658169856,
+      "marketCapDiffPct": 0,
       "pass": true,
       "failed": []
     },
@@ -943,7 +967,115 @@
       "category": "global-single",
       "group": "public",
       "run": 1,
-      "ms": 6168,
+      "ms": 8111,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 5103557279744,
+      "yahooPrice": 351.19,
+      "reportMarketCap": 5103557279744,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6651,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3530858430464,
+      "yahooPrice": 475.46,
+      "reportMarketCap": 3530858430464,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 5759,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3783110426624,
+      "yahooPrice": 156.67,
+      "reportMarketCap": 3783110426624,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "group": "public",
+      "run": 1,
+      "ms": 9501,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3646400233472,
+      "yahooPrice": 296.6,
+      "reportMarketCap": 3646400233472,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "group": "public",
+      "run": 1,
+      "ms": 10534,
       "ok": true,
       "error": null,
       "decision": "INVEST",
@@ -954,96 +1086,13 @@
         "schema": true,
         "enoughData": true,
         "marketType": true,
-        "ticker": true
+        "ticker": true,
+        "marketCapWithin10Pct": true
       },
-      "pass": true,
-      "failed": []
-    },
-    {
-      "id": "gl-msft",
-      "input": "Microsoft",
-      "category": "global-single",
-      "group": "public",
-      "run": 1,
-      "ms": 6462,
-      "ok": true,
-      "error": null,
-      "decision": "INVEST",
-      "confidence": 85,
-      "metricsFilled": 8,
-      "checks": {
-        "ran": true,
-        "schema": true,
-        "enoughData": true,
-        "marketType": true,
-        "ticker": true
-      },
-      "pass": true,
-      "failed": []
-    },
-    {
-      "id": "gl-nvda",
-      "input": "NVIDIA",
-      "category": "global-single",
-      "group": "public",
-      "run": 1,
-      "ms": 12571,
-      "ok": true,
-      "error": null,
-      "decision": "INVEST",
-      "confidence": 85,
-      "metricsFilled": 8,
-      "checks": {
-        "ran": true,
-        "schema": true,
-        "enoughData": true,
-        "marketType": true,
-        "ticker": true
-      },
-      "pass": true,
-      "failed": []
-    },
-    {
-      "id": "br-google",
-      "input": "Google",
-      "category": "brand-name",
-      "group": "public",
-      "run": 1,
-      "ms": 9693,
-      "ok": true,
-      "error": null,
-      "decision": "PASS",
-      "confidence": 80,
-      "metricsFilled": 8,
-      "checks": {
-        "ran": true,
-        "schema": true,
-        "enoughData": true,
-        "marketType": true,
-        "ticker": true
-      },
-      "pass": true,
-      "failed": []
-    },
-    {
-      "id": "ex-ltmns",
-      "input": "LTM.NS",
-      "category": "explicit-ticker",
-      "group": "public",
-      "run": 1,
-      "ms": 7539,
-      "ok": true,
-      "error": null,
-      "decision": "INVEST",
-      "confidence": 70,
-      "metricsFilled": 8,
-      "checks": {
-        "ran": true,
-        "schema": true,
-        "enoughData": true,
-        "marketType": true,
-        "ticker": true
-      },
+      "yahooMarketCap": 1255368163328,
+      "yahooPrice": 4234,
+      "reportMarketCap": 1255368163328,
+      "marketCapDiffPct": 0,
       "pass": true,
       "failed": []
     },
@@ -1053,7 +1102,7 @@
       "category": "private",
       "group": "private",
       "run": 1,
-      "ms": 5498,
+      "ms": 4397,
       "ok": true,
       "error": null,
       "decision": "PASS",
@@ -1077,7 +1126,7 @@
       "category": "private",
       "group": "private",
       "run": 1,
-      "ms": 4790,
+      "ms": 4297,
       "ok": true,
       "error": null,
       "decision": "PASS",
@@ -1101,7 +1150,7 @@
       "category": "fake",
       "group": "fake",
       "run": 1,
-      "ms": 9736,
+      "ms": 11802,
       "ok": true,
       "error": null,
       "decision": "PASS",

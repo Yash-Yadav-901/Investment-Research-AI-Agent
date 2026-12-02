@@ -14,6 +14,8 @@ import {
     RateLimitError,
     explainModelError,
     getRetryDelayMs,
+    validateFallbackMarketCap,
+    recordLastMarketCap,
 } from "./analysysAndResearch.js"; // <- adjust path/name if yours differs
 
 const DISCLAIMER =
@@ -106,6 +108,23 @@ async function fetchAll({ cls, rawInput }) {
         runTool(getLivePriceTool, { ticker, market: cls.market }),
         runTool(getFundamentalsTool, { ticker, market: cls.market }),
     ]);
+
+    if (fundamentals?.metrics && fundamentals.metrics.marketCap !== null && fundamentals.metrics.marketCap !== undefined) {
+        const fundSrc = fundamentals.fundamentalsSource ?? fundamentals.source ?? "";
+        if (fundSrc.includes("fallback")) {
+            if (typeof price?.price === "number" && price.price > 0) {
+                fundamentals.metrics.marketCap = await validateFallbackMarketCap({
+                    ticker,
+                    market: cls.market,
+                    currency: price?.currency ?? fundamentals?.currency,
+                    price: price.price,
+                    marketCap: fundamentals.metrics.marketCap,
+                });
+            }
+        } else {
+            await recordLastMarketCap(ticker, fundamentals.metrics.marketCap);
+        }
+    }
 
     const name = price?.companyName ?? fundamentals?.companyName ?? cls.cleanName;
     const newsQuery = cls.market === "INDIAN"

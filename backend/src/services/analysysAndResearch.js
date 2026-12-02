@@ -198,16 +198,80 @@ async function getDirectCrumb() {
 
 function parseMarketCapString(str) {
     if (!str) return null;
-    const cleaned = String(str).replace(/,/g, "").trim();
-    const match = cleaned.match(/^([0-9.]+)\s*([TCBMK]?)/i);
+    // Strip commas and leading currency symbols/codes (e.g., $, US$, ₹, Rs., USD, INR)
+    const cleaned = String(str)
+        .replace(/,/g, "")
+        .replace(/^\s*(?:US\$|Rs\.?|INR|USD|EUR|GBP|[$₹€£¥])\s*/i, "")
+        .trim();
+    const match = cleaned.match(
+        /^([0-9]+(?:\.[0-9]+)?)\s*(lakh\s*cr(?:ore)?s?|lcr|cr(?:ore)?s?|trillion|billion|million|thousand|[TBMK])?(?:\s*(?:USD|INR|EUR|GBP|[$₹€£¥])|\b|$)/i
+    );
     if (!match) return null;
     const num = parseFloat(match[1]);
-    const multiplier = (match[2] || "").toUpperCase();
-    if (multiplier === "T") return num * 1e12;
-    if (multiplier === "B") return num * 1e9;
-    if (multiplier === "M") return num * 1e6;
-    if (multiplier === "K") return num * 1e3;
+    if (!Number.isFinite(num)) return null;
+    const unit = (match[2] || "").replace(/\s+/g, " ").trim().toUpperCase();
+    if (unit === "T" || unit === "TRILLION" || unit === "LAKH CR" || unit === "LAKH CRORE" || unit === "LAKH CRORES" || unit === "LCR") {
+        return Math.round(num * 1e12);
+    }
+    if (unit === "B" || unit === "BILLION") return Math.round(num * 1e9);
+    if (unit === "CR" || unit === "CRORE" || unit === "CRORES") return Math.round(num * 1e7);
+    if (unit === "M" || unit === "MILLION") return Math.round(num * 1e6);
+    if (unit === "K" || unit === "THOUSAND") return Math.round(num * 1e3);
     return num;
+}
+
+const lastKnownMarketCap = new Map();
+
+async function getLastMarketCap(ticker) {
+    if (!ticker) return null;
+    const keyUpper = ticker.toUpperCase();
+    if (lastKnownMarketCap.has(keyUpper)) {
+        return lastKnownMarketCap.get(keyUpper);
+    }
+    try {
+        const val = await redisClient.get(`fundamentals:lastMarketCap:${keyUpper}`);
+        const num = val ? Number(val) : null;
+        if (Number.isFinite(num) && num > 0) {
+            lastKnownMarketCap.set(keyUpper, num);
+            return num;
+        }
+    } catch {}
+    return null;
+}
+
+async function recordLastMarketCap(ticker, marketCap) {
+    if (!ticker || !Number.isFinite(marketCap) || marketCap <= 0) return;
+    const keyUpper = ticker.toUpperCase();
+    lastKnownMarketCap.set(keyUpper, marketCap);
+    try {
+        await redisClient.set(`fundamentals:lastMarketCap:${keyUpper}`, String(marketCap), { EX: 30 * 24 * 60 * 60 });
+    } catch {}
+}
+
+async function validateFallbackMarketCap({ ticker, market, currency, price, marketCap }) {
+    if (!Number.isFinite(marketCap) || marketCap <= 0 || !Number.isFinite(price) || price <= 0) {
+        return marketCap;
+    }
+
+    const isUsLargeCap =
+        (market !== "INDIAN" && !/\.[A-Z]{1,4}$/i.test(String(ticker || ""))) ||
+        String(currency || "").toUpperCase() === "USD";
+
+    if (isUsLargeCap && marketCap < 1e8) {
+        console.warn(`[Fundamentals Sanity] Rejected fallback marketCap ${marketCap} for ${ticker}: under 1e8 for US listing (price=${price})`);
+        return null;
+    }
+
+    const earlier = await getLastMarketCap(ticker);
+    if (earlier !== null && earlier > 0) {
+        if (marketCap > earlier * 5 || marketCap < earlier / 5) {
+            console.warn(`[Fundamentals Sanity] Rejected fallback marketCap ${marketCap} for ${ticker}: differs >5x from earlier value ${earlier}`);
+            return null;
+        }
+    }
+
+    await recordLastMarketCap(ticker, marketCap);
+    return marketCap;
 }
 
 function parseFinancialNumber(str) {
@@ -249,9 +313,27 @@ function enforceSanityBounds(metrics) {
     };
 }
 
+function extractGoogleFinanceStats(html) {
+    const stats = new Map();
+    const pairRegexes = [
+        /<div[^>]*class="[^"]*SwQK7[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<div[^>]*class="[^"]*dO6ijd[^"]*"[^>]*>([\s\S]*?)<\/div>/gi,
+        /<div[^>]*class="[^"]*mfs7Fc[^"]*"[^>]*>([\s\S]*?)<\/div>[\s\S]{0,120}?<div[^>]*class="[^"]*P6K39c[^"]*"[^>]*>([\s\S]*?)<\/div>/gi,
+    ];
+    for (const regex of pairRegexes) {
+        for (const m of html.matchAll(regex)) {
+            const label = m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+            const value = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+            if (label && value && !stats.has(label)) {
+                stats.set(label, value);
+            }
+        }
+    }
+    return stats;
+}
+
 async function fetchGoogleFinanceFundamentals(ticker, market) {
     const cleanTicker = ticker.replace(/\.(NS|BO)$/i, "").trim();
-    const cacheKey = `fundamentals:fallback:${ticker.toUpperCase()}`;
+    const cacheKey = `fundamentals:fallback:v2:${ticker.toUpperCase()}`;
 
     // Redis cache lookup (6 hours TTL)
     try {
@@ -295,24 +377,28 @@ async function fetchGoogleFinanceFundamentals(ticker, market) {
                 const html = await res.text();
                 if (html.includes("did not match any documents") || html.length < 5000) continue;
 
-                const peMatch = html.match(/P\/E ratio[\s\S]*?<div[^>]*class="[^"]*P6K39c[^"]*"[^>]*>([^<]+)<\/div>/i) ||
-                                html.match(/P\/E ratio[\s\S]*?<div[^>]*>([0-9.,]+)<\/div>/i);
-                const mcapMatch = html.match(/Market cap[\s\S]*?<div[^>]*class="[^"]*P6K39c[^"]*"[^>]*>([^<]+)<\/div>/i) ||
-                                  html.match(/Market cap[\s\S]*?<div[^>]*>([0-9.,]+[A-Za-z\s]+)<\/div>/i);
+                const statsMap = extractGoogleFinanceStats(html);
+                const rawPeText = statsMap.get("p/e ratio") ?? null;
+                const rawMcapText =
+                    statsMap.get("mkt. cap") ??
+                    statsMap.get("mkt cap") ??
+                    statsMap.get("market cap") ??
+                    statsMap.get("market capitalization") ??
+                    null;
 
-                if (peMatch && peRatio === null) {
-                    const parsedPE = parseFloat(peMatch[1].replace(/,/g, ""));
+                if (rawPeText && peRatio === null) {
+                    const parsedPE = parseFloat(rawPeText.replace(/,/g, ""));
                     if (Number.isFinite(parsedPE)) {
                         peRatio = parsedPE;
-                        console.log(`[Fundamentals Fallback] ${ticker} peRatio: ${peRatio} (derived from Google Finance P/E ratio tag)`);
+                        console.log(`[Fundamentals Fallback] ${ticker} peRatio: ${peRatio} (derived from Google Finance "${rawPeText}")`);
                     }
                 }
 
-                if (mcapMatch && marketCap === null) {
-                    const parsedMcap = parseMarketCapString(mcapMatch[1]);
+                if (rawMcapText && marketCap === null) {
+                    const parsedMcap = parseMarketCapString(rawMcapText);
                     if (Number.isFinite(parsedMcap)) {
                         marketCap = parsedMcap;
-                        console.log(`[Fundamentals Fallback] ${ticker} marketCap: ${marketCap} (derived from Google Finance Market cap tag)`);
+                        console.log(`[Fundamentals Fallback] ${ticker} marketCap: ${marketCap} (raw="${rawMcapText}" from Google Finance)`);
                     }
                 }
 
@@ -359,12 +445,14 @@ async function fetchGoogleFinanceFundamentals(ticker, market) {
                         }
                     }
 
-                    const scMcap = scHtml.match(/Market Cap[\s\S]*?<span class="number">([^<]+)<\/span>/i);
+                    const scMcap = scHtml.match(/Market Cap[\s\S]*?<span class="number">([^<]+)<\/span>\s*([A-Za-z.\s]{0,15})/i);
                     if (scMcap) {
-                        const valCr = parseFloat(scMcap[1].replace(/,/g, ""));
-                        if (Number.isFinite(valCr)) {
-                            marketCap = valCr * 1e7;
-                            console.log(`[Fundamentals Fallback] ${ticker} marketCap: ${marketCap} (derived from Screener Market Cap ₹${valCr} Cr)`);
+                        const rawVal = scMcap[1].trim();
+                        const unitHint = (scMcap[2] || "").replace(/<[^>]+>/g, "").trim();
+                        const parsedScMcap = parseMarketCapString(`${rawVal} ${unitHint || "Cr"}`);
+                        if (Number.isFinite(parsedScMcap)) {
+                            marketCap = parsedScMcap;
+                            console.log(`[Fundamentals Fallback] ${ticker} marketCap: ${marketCap} (raw="${rawVal} ${unitHint || "Cr"}" from Screener)`);
                         }
                     }
 
@@ -980,6 +1068,22 @@ const getFundamentalsTool = tool(
                 totalCash,
                 freeCashflow,
             });
+
+            if (sanitizedMetrics.marketCap !== null) {
+                const isMcapFromFallback = Boolean(
+                    (!summary && gfData?.marketCap !== null) ||
+                    (safeNumber(priceData?.marketCap) === null && safeNumber(summaryDetail?.marketCap) === null && gfData?.marketCap !== null)
+                );
+                if (!isMcapFromFallback) {
+                    await recordLastMarketCap(resolvedTicker, sanitizedMetrics.marketCap);
+                } else {
+                    const earlier = await getLastMarketCap(resolvedTicker);
+                    if (earlier !== null && earlier > 0 && (sanitizedMetrics.marketCap > earlier * 5 || sanitizedMetrics.marketCap < earlier / 5)) {
+                        console.warn(`[Fundamentals Sanity] Rejected fallback marketCap ${sanitizedMetrics.marketCap} for ${resolvedTicker}: differs >5x from earlier value ${earlier}`);
+                        sanitizedMetrics.marketCap = null;
+                    }
+                }
+            }
 
             const hasAnyFundamental =
                 sanitizedMetrics.peRatio !== null ||
@@ -1829,5 +1933,8 @@ export {
     explainModelError,
     getRetryDelayMs,
     fetchGoogleFinanceFundamentals,
-    enforceSanityBounds
+    enforceSanityBounds,
+    parseMarketCapString,
+    validateFallbackMarketCap,
+    recordLastMarketCap
 };

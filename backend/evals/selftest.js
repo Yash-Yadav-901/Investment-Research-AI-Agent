@@ -70,6 +70,15 @@ t("pipeline: public checks market, ticker and counts metrics", () => {
     assert.equal(r.pass, true);
     assert.equal(r.metricsFilled, 6);
 });
+t("pipeline: marketCapWithin10Pct passes within 10% and fails outside 10%", () => {
+    const out = { ok: true, ms: 12000, schemaValid: true, report: { metadata: { ticker: "NVDA", marketType: "GLOBAL" }, verdict: { decision: "INVEST", confidenceScore: 80 }, financialMetrics: { price: 150, peRatio: 20, debtToEquity: 0.2, marketCap: 3.77e12, profitMargins: 0.5, returnOnEquity: 0.4, revenueGrowth: 0.2, earningsGrowth: 0.3, currency: "USD" } } };
+    assert.equal(scorePipeline(byId("gl-nvda"), out, 1, { marketCap: 3.8e12, price: 150 }).pass, true);
+    const bad = structuredClone(out);
+    bad.report.financialMetrics.marketCap = 68.13e9;
+    const r = scorePipeline(byId("gl-nvda"), bad, 1, { marketCap: 3.8e12, price: 150 });
+    assert.equal(r.pass, false);
+    assert.ok(r.failed.includes("marketCapWithin10Pct"));
+});
 t("pipeline: failed run is recorded", () => {
     const r = scorePipeline(byId("in-tcs"), { ok: false, error: "boom", ms: 100 });
     assert.equal(r.pass, false);
