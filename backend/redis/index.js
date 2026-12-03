@@ -130,6 +130,17 @@ const redisClient = {
             }
         }
         return await memoryCache.del(key);
+    },
+
+    isConnected() {
+        return Boolean(activeClient && isConnected);
+    },
+
+    async getStrict(key) {
+        if (!activeClient || !isConnected) {
+            throw new Error("Redis is not connected");
+        }
+        return await activeClient.get(key);
     }
 };
 

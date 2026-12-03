@@ -60,7 +60,11 @@ export function scorePipeline(testCase, outcome, runIndex = 1, yahooRef = null) 
     const row = {
         id: testCase.id, input: testCase.input, category: testCase.category,
         group, run: runIndex, ms: outcome.ms ?? null, ok: !!outcome.ok,
-        error: outcome.error ?? null, decision: null, confidence: null, metricsFilled: null, checks: {},
+        error: outcome.error ?? null, decision: null, confidence: null, metricsFilled: null,
+        promptTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.promptTokens || 0), 0) : null,
+        completionTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.completionTokens || 0), 0) : null,
+        revisions: outcome.trace ? (outcome.trace.revisions ?? 0) : null,
+        checks: {},
     };
 
     row.checks.ran = !!outcome.ok;
@@ -160,6 +164,11 @@ export function summarize(resolveRows, pipelineRows = []) {
         for (const r of ok) (byId[r.id] ??= []).push(r.decision);
         const multi = Object.values(byId).filter((d) => d.length >= 2);
 
+        const hasTokens = ok.some((r) => typeof r.promptTokens === "number");
+        const totalPromptTokens = hasTokens ? ok.reduce((s, r) => s + (r.promptTokens || 0), 0) : null;
+        const totalCompletionTokens = hasTokens ? ok.reduce((s, r) => s + (r.completionTokens || 0), 0) : null;
+        const totalRevisions = hasTokens ? ok.reduce((s, r) => s + (r.revisions || 0), 0) : null;
+
         pipeline = {
             runs: pipelineRows.length,
             successRate: pct(ok.length, pipelineRows.length),
@@ -170,6 +179,9 @@ export function summarize(resolveRows, pipelineRows = []) {
                 ? Math.round((10 * pub.reduce((s, r) => s + r.metricsFilled, 0)) / pub.length) / 10
                 : null,
             publicRuns: pub.length,
+            totalPromptTokens,
+            totalCompletionTokens,
+            totalRevisions,
             latencySec: lat.length
                 ? {
                     mean: Math.round(lat.reduce((s, x) => s + x, 0) / lat.length / 100) / 10,
@@ -195,7 +207,15 @@ export function toMarkdown(summary, meta, resolveRows, pipelineRows = []) {
     lines.push(`## Evaluation results${meta.dryRun ? " (DRY RUN: fake data, not real results)" : ""}`);
     lines.push("");
     lines.push(`- Date: ${meta.date}`);
-    lines.push(`- Model: ${meta.model ?? "n/a"}`);
+    lines.push(`- Mode: ${meta.mode ?? "workflow"}`);
+    if (meta.models && typeof meta.models === "object") {
+        lines.push(`- Models:`);
+        for (const [role, m] of Object.entries(meta.models)) {
+            lines.push(`  - ${role}: ${m}`);
+        }
+    } else {
+        lines.push(`- Model: ${meta.model ?? "n/a"}`);
+    }
     lines.push(`- Resolver cases: ${r.scoredCases} scored${r.errors ? `, ${r.errors} errored (excluded)` : ""}`);
     lines.push(`- Pipeline runs: ${p ? p.runs : "not run (use --full)"}`);
     lines.push("");
@@ -226,6 +246,10 @@ export function toMarkdown(summary, meta, resolveRows, pipelineRows = []) {
         lines.push(`| Average metrics filled per public report | ${fmt(p.avgMetricsFilled)} / ${METRIC_KEYS.length} |`);
         lines.push(`| Latency, seconds (mean / median / p95) | ${p.latencySec ? `${p.latencySec.mean} / ${p.latencySec.median} / ${p.latencySec.p95}` : "n/a"} |`);
         lines.push(`| Verdict stability across repeats | ${p.stability ? `${p.stability.stable} of ${p.stability.cases} companies gave the same verdict every time` : "not measured (use --repeat 3)"} |`);
+        if (p.totalPromptTokens !== null) {
+            lines.push(`| Tokens across runs (prompt / completion) | ${p.totalPromptTokens} / ${p.totalCompletionTokens} |`);
+            lines.push(`| Total reviewer revisions | ${p.totalRevisions} |`);
+        }
     }
 
     const failures = [

@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "date": "2026-12-02",
+    "model": "openai/gpt-oss-120b",
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 2,
+      "errors": 0,
+      "passed": 2,
+      "accuracy": 100,
+      "statusAccuracy": 100,
+      "tickerAccuracy": 100,
+      "tickerChecks": 1,
+      "collisionDetection": 100,
+      "collisionChecks": 1,
+      "falsePopupRate": 0,
+      "missedCollisions": 0,
+      "byCategory": {
+        "india-single": {
+          "total": 1,
+          "passed": 1
+        },
+        "ticker-collision": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": {
+      "runs": 1,
+      "successRate": 100,
+      "schemaValidRate": 100,
+      "passRate": 100,
+      "privateGuardrails": {
+        "runs": 0,
+        "passed": 0
+      },
+      "avgMetricsFilled": 8,
+      "publicRuns": 1,
+      "totalPromptTokens": 5570,
+      "totalCompletionTokens": 2841,
+      "totalRevisions": 0,
+      "latencySec": {
+        "mean": 10.7,
+        "median": 10.7,
+        "p95": 10.7
+      },
+      "stability": null
+    }
+  },
+  "resolveRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TCS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tcs",
+      "input": "TCS",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TCS.TO"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 10692,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 78,
+      "metricsFilled": 8,
+      "promptTokens": 5570,
+      "completionTokens": 2841,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 9125901631488,
+      "yahooPrice": 2522.3,
+      "reportMarketCap": 9125901631488,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    }
+  ]
+}

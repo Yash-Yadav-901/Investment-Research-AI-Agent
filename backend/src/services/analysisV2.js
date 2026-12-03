@@ -72,6 +72,15 @@ function namesMatch({ userInput, cleanName, ticker, returnedName }) {
     );
 }
 
+function extractTokens(raw) {
+    const usage = raw?.usage_metadata || {};
+    const tokenUsage = raw?.response_metadata?.tokenUsage || {};
+    return {
+        promptTokens: usage.input_tokens ?? tokenUsage.promptTokens ?? 0,
+        completionTokens: usage.output_tokens ?? tokenUsage.completionTokens ?? 0,
+    };
+}
+
 /* ---------- step 1: classify (small LLM call) ---------- */
 
 const ClassifySchema = z.object({
@@ -80,9 +89,9 @@ const ClassifySchema = z.object({
     market: z.enum(["INDIAN", "GLOBAL"]).describe("INDIAN if listed on NSE/BSE, else GLOBAL"),
 });
 
-async function classify(companyName) {
-    const llm = baseModel.withStructuredOutput(ClassifySchema);
-    return llm.invoke([
+async function classifyWithUsage(companyName) {
+    const llm = baseModel.withStructuredOutput(ClassifySchema, { includeRaw: true });
+    const res = await llm.invoke([
         {
             role: "system",
             content:
@@ -91,6 +100,12 @@ async function classify(companyName) {
         },
         { role: "user", content: `Company input: ${String(companyName).slice(0, 100)}` },
     ]);
+    return { parsed: res.parsed, ...extractTokens(res.raw) };
+}
+
+async function classify(companyName) {
+    const { parsed } = await classifyWithUsage(companyName);
+    return parsed;
 }
 
 /* ---------- step 2-3: resolve + fetch (pure code, parallel) ---------- */
@@ -251,7 +266,7 @@ function compactData({ cls, data, mismatch }) {
     };
 }
 
-async function analyst({ cls, data, mismatch, appendPrompt = "" }) {
+async function analystWithUsage({ cls, data, mismatch, appendPrompt = "" }) {
     const today = new Date().toISOString().slice(0, 10);
     const compact = compactData({ cls, data, mismatch });
 
@@ -278,11 +293,17 @@ Rules:
         systemPrompt += `\n${appendPrompt}`;
     }
 
-    const llm = analystModel.withStructuredOutput(AnalystSchema);
-    return llm.invoke([
+    const llm = analystModel.withStructuredOutput(AnalystSchema, { includeRaw: true });
+    const res = await llm.invoke([
         { role: "system", content: systemPrompt },
         { role: "user", content: JSON.stringify(compact) },
     ]);
+    return { parsed: res.parsed, ...extractTokens(res.raw) };
+}
+
+async function analyst(args) {
+    const { parsed } = await analystWithUsage(args);
+    return parsed;
 }
 
 /* ---------- step 6: assemble (code owns numbers + flags) ---------- */
@@ -422,35 +443,64 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
     let analystAppendPrompt = "";
     let lengthRetried = false;
     let networkRetries = 0;
+    const stepMap = new Map();
 
     for (let attempt = 1; attempt <= MAX_RETRIES + 1; attempt++) {
         try {
             console.log(`\n🚀 [V2] Analysis for "${rawInput}" (attempt ${attempt}/${MAX_RETRIES + 1})`);
 
-            if (ticker) {
-                console.log(`⏩ [V2] Ticker "${ticker}" provided directly. Skipping classification step.`);
-                cache.cls ??= {
-                    cleanName: companyName,
-                    isPublic: true,
-                    market: /\.(NS|BO)$/i.test(ticker) ? "INDIAN" : "GLOBAL",
-                    ticker,
-                };
-            } else {
-                cache.cls ??= await classify(rawInput);
+            if (!cache.cls) {
+                const tCls = Date.now();
+                if (ticker) {
+                    console.log(`⏩ [V2] Ticker "${ticker}" provided directly. Skipping classification step.`);
+                    cache.cls = {
+                        cleanName: companyName,
+                        isPublic: true,
+                        market: /\.(NS|BO)$/i.test(ticker) ? "INDIAN" : "GLOBAL",
+                        ticker,
+                    };
+                    stepMap.set("classify", { node: "classify", ms: Date.now() - tCls, promptTokens: 0, completionTokens: 0 });
+                } else {
+                    const clsRes = await classifyWithUsage(rawInput);
+                    cache.cls = clsRes.parsed;
+                    stepMap.set("classify", {
+                        node: "classify",
+                        ms: Date.now() - tCls,
+                        promptTokens: clsRes.promptTokens,
+                        completionTokens: clsRes.completionTokens,
+                    });
+                }
             }
             console.log("🧭 [V2] classified:", cache.cls);
 
-            cache.data ??= await fetchAll({ cls: cache.cls, rawInput });
+            if (!cache.data) {
+                const tFetch = Date.now();
+                cache.data = await fetchAll({ cls: cache.cls, rawInput });
+                stepMap.set("fetchAll", { node: "fetchAll", ms: Date.now() - tFetch, promptTokens: 0, completionTokens: 0 });
+            }
             console.log("📦 [V2] data fetched, ticker:", cache.data.ticker);
 
+            const tVal = Date.now();
             const { mismatch, limitations } = ticker
                 ? { mismatch: false, limitations: [] }
                 : validate({ cls: cache.cls, rawInput, data: cache.data });
             if (mismatch) console.warn("⚠️ [V2] ticker mismatch detected");
+            stepMap.set("validate", { node: "validate", ms: Date.now() - tVal, promptTokens: 0, completionTokens: 0 });
 
-            cache.analysis ??= await analyst({ cls: cache.cls, data: cache.data, mismatch, appendPrompt: analystAppendPrompt });
+            if (!cache.analysis) {
+                const tAn = Date.now();
+                const anRes = await analystWithUsage({ cls: cache.cls, data: cache.data, mismatch, appendPrompt: analystAppendPrompt });
+                cache.analysis = anRes.parsed;
+                stepMap.set("analyst", {
+                    node: "analyst",
+                    ms: Date.now() - tAn,
+                    promptTokens: anRes.promptTokens,
+                    completionTokens: anRes.completionTokens,
+                });
+            }
             console.log(`🧠 [V2] Analyst completed. Verdict: ${cache.analysis?.verdict?.decision} (Confidence: ${cache.analysis?.verdict?.confidenceScore}%)`);
 
+            const tAsm = Date.now();
             const report = assemble({
                 cls: cache.cls,
                 data: cache.data,
@@ -458,9 +508,15 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                 validationLimitations: limitations,
                 analysis: cache.analysis,
             });
+            stepMap.set("assemble", { node: "assemble", ms: Date.now() - tAsm, promptTokens: 0, completionTokens: 0 });
             console.log(`🏁 [V2] Report successfully assembled for "${report.metadata.companyName}" (${report.metadata.ticker})`);
 
-            return { success: true, generatedAt: new Date().toISOString(), report };
+            return {
+                success: true,
+                generatedAt: new Date().toISOString(),
+                report,
+                trace: { steps: [...stepMap.values()], revisions: 0 },
+            };
         } catch (error) {
             const rawMessage = error instanceof Error ? error.message : String(error);
             const isLengthError = /max completion tokens|json_validate_failed/i.test(rawMessage);
@@ -498,3 +554,13 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
         }
     }
 }
+
+export {
+    runTool,
+    ClassifySchema,
+    classify,
+    validate,
+    compactData,
+    AnalystSchema,
+    assemble,
+};

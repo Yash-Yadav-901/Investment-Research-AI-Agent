@@ -5,12 +5,22 @@ import { PrismaClient } from "@prisma/client";
 import { getAuth } from '@clerk/express';
 import { researchAndAnalysis, RateLimitError } from "../services/analysysAndResearch.js";
 import { researchAndAnalysisV2 } from "../services/analysisV2.js";
+import { researchAndAnalysisMultiAgent } from "../services/analysisMultiAgent.js";
 import { resolveCompany } from "../services/resolveCompany.js";
 import { redisClient } from "../../redis/index.js";
 
 const prisma = new PrismaClient();
 
-const analyze = process.env.USE_V2 === "false" ? researchAndAnalysis : researchAndAnalysisV2;
+const analyze = async (args) => {
+    const mode = (process.env.ANALYSIS_MODE || "workflow").toLowerCase();
+    if (mode === "multiagent") {
+        const res = await researchAndAnalysisMultiAgent(args);
+        return { success: true, generatedAt: new Date().toISOString(), report: res.report };
+    }
+    return process.env.USE_V2 === "false"
+        ? researchAndAnalysis(args)
+        : researchAndAnalysisV2(args);
+};
 
 const getCompanyCacheKey = (companyName) =>
     `companyInfo:${companyName.trim().replace(/[).]+$/, "").toLowerCase().replace(/\s+/g, " ")}`;
@@ -95,7 +105,7 @@ const createCompanyInfo = asyncHandler(async (req, res) => {
 
     try {
         const analysisResult = await analyze(
-            ticker ? { companyName: company_name, ticker } : { companyName: company_name }
+            ticker ? { companyName: company_name, ticker, userId } : { companyName: company_name, userId }
         );
         console.log(`[Company] AI analysis successfully completed for "${company_name}"`);
 
@@ -175,8 +185,8 @@ const updateCompanyInfo = asyncHandler(async (req, res) => {
         console.log(`[Company] Re-running AI research for company "${companyExists.name}" (ID: ${companyId}) (USE_V2: ${process.env.USE_V2 !== "false"})...`);
         const analysisResult = await analyze(
             storedTicker && storedTicker !== "PRIVATE"
-                ? { companyName: companyExists.name, ticker: storedTicker }
-                : { companyName: companyExists.name }
+                ? { companyName: companyExists.name, ticker: storedTicker, userId }
+                : { companyName: companyExists.name, userId }
         );
         const updatedCompanyInfo = await prisma.company.update({
             where: { id: parseInt(companyId) },

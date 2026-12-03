@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "date": "2026-12-02",
+    "model": "openai/gpt-oss-120b",
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 2,
+      "errors": 0,
+      "passed": 2,
+      "accuracy": 100,
+      "statusAccuracy": 100,
+      "tickerAccuracy": 100,
+      "tickerChecks": 1,
+      "collisionDetection": 100,
+      "collisionChecks": 1,
+      "falsePopupRate": 0,
+      "missedCollisions": 0,
+      "byCategory": {
+        "india-single": {
+          "total": 1,
+          "passed": 1
+        },
+        "ticker-collision": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": {
+      "runs": 1,
+      "successRate": 0,
+      "schemaValidRate": null,
+      "passRate": 0,
+      "privateGuardrails": {
+        "runs": 0,
+        "passed": 0
+      },
+      "avgMetricsFilled": null,
+      "publicRuns": 0,
+      "totalPromptTokens": null,
+      "totalCompletionTokens": null,
+      "totalRevisions": null,
+      "latencySec": null,
+      "stability": null
+    }
+  },
+  "resolveRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TCS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tcs",
+      "input": "TCS",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TCS.TO"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6239,
+      "ok": false,
+      "error": "400 {\"error\":{\"message\":\"Generated JSON does not match the expected schema. Please adjust your prompt. See 'failed_generation' for more details. Error: jsonsche",
+      "decision": null,
+      "confidence": null,
+      "metricsFilled": null,
+      "promptTokens": null,
+      "completionTokens": null,
+      "revisions": null,
+      "checks": {
+        "ran": false
+      },
+      "pass": false,
+      "failed": [
+        "ran"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1208 @@
+{
+  "meta": {
+    "date": "2026-12-03",
+    "mode": "workflow",
+    "model": "openai/gpt-oss-120b",
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 32,
+      "errors": 0,
+      "passed": 31,
+      "accuracy": 96.9,
+      "statusAccuracy": 96.9,
+      "tickerAccuracy": 100,
+      "tickerChecks": 21,
+      "collisionDetection": 83.3,
+      "collisionChecks": 6,
+      "falsePopupRate": 0,
+      "missedCollisions": 0,
+      "byCategory": {
+        "india-single": {
+          "total": 10,
+          "passed": 10
+        },
+        "ticker-collision": {
+          "total": 3,
+          "passed": 3
+        },
+        "global-single": {
+          "total": 7,
+          "passed": 7
+        },
+        "brand-name": {
+          "total": 1,
+          "passed": 1
+        },
+        "ambiguous-name": {
+          "total": 3,
+          "passed": 2
+        },
+        "explicit-ticker": {
+          "total": 4,
+          "passed": 4
+        },
+        "private": {
+          "total": 3,
+          "passed": 3
+        },
+        "fake": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": {
+      "runs": 12,
+      "successRate": 100,
+      "schemaValidRate": 100,
+      "passRate": 91.7,
+      "privateGuardrails": {
+        "runs": 2,
+        "passed": 1
+      },
+      "avgMetricsFilled": 7.9,
+      "publicRuns": 9,
+      "totalPromptTokens": 22929,
+      "totalCompletionTokens": 11750,
+      "totalRevisions": 0,
+      "latencySec": {
+        "mean": 9.6,
+        "median": 9.3,
+        "p95": 14.3
+      },
+      "stability": null
+    }
+  },
+  "resolveRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TCS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tcs",
+      "input": "TCS",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TCS.TO"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-infosys",
+      "input": "Infosys",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-wipro",
+      "input": "Wipro",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "WIPRO.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-hdfcbank",
+      "input": "HDFC Bank",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "HDFCBANK.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-reliance",
+      "input": "Reliance Industries",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "RELIANCE.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-lt",
+      "input": "Larsen & Toubro",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "LT.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-titan",
+      "input": "Titan Company",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TITAN.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-asianpaints",
+      "input": "Asian Paints",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "ASIANPAINT.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-pwl",
+      "input": "Physics Wallah",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "PWL.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-maruti",
+      "input": "Maruti Suzuki",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "MARUTI.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-apple",
+      "input": "Apple",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AAPL",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "MSFT",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-tsla",
+      "input": "Tesla",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TSLA",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "NVDA",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-amzn",
+      "input": "Amazon",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AMZN",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-nflx",
+      "input": "Netflix",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "NFLX",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-toyota",
+      "input": "Toyota Motor",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TM",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "scored": true,
+      "expected": "NO_MATCH|SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tata",
+      "input": "Tata",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TATASTEEL.NS",
+        "TMPV.NS",
+        "TATAPOWER.NS",
+        "TMCV.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-mahindra",
+      "input": "Mahindra",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false,
+        "includes": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status",
+        "includes"
+      ]
+    },
+    {
+      "id": "am-hdfc",
+      "input": "HDFC",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "HDFCBANK.NS",
+        "HDFCLIFE.NS",
+        "HDFCAMC.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "co-ltm",
+      "input": "LTM",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "LTM",
+        "LTM.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "co-hal",
+      "input": "HAL",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "HAL",
+        "HAL.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "LTM.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-infyns",
+      "input": "INFY.NS",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-infy",
+      "input": "INFY",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-aapl",
+      "input": "AAPL",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AAPL",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-cargill",
+      "input": "Cargill",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-byjus",
+      "input": "Byju's",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "fk-xyz",
+      "input": "Xyzabc Holdings",
+      "category": "fake",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-rolex",
+      "input": "Rolex",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "SINGLE",
+      "tickerGot": "ROLEXRINGS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-boat",
+      "input": "BOAT",
+      "category": "info",
+      "scored": false,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "BOAT.JK",
+        "BOAT.ST"
+      ],
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-spacex",
+      "input": "SpaceX",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-openai",
+      "input": "OpenAI",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-anthropic",
+      "input": "Anthropic",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "SINGLE",
+      "tickerGot": "ANT",
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-stripe",
+      "input": "Stripe",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-databricks",
+      "input": "Databricks",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-facebook",
+      "input": "Facebook",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-zomato",
+      "input": "Zomato",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-paytm",
+      "input": "Paytm",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "PAYTM.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 14341,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 85,
+      "metricsFilled": 8,
+      "promptTokens": 1898,
+      "completionTokens": 1032,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 9045218951168,
+      "yahooPrice": 2500,
+      "reportMarketCap": 9045218951168,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-infosys",
+      "input": "Infosys",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 6579,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 68,
+      "metricsFilled": 8,
+      "promptTokens": 1842,
+      "completionTokens": 1202,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 4665550307328,
+      "yahooPrice": 1151.8,
+      "reportMarketCap": 4665550307328,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-hdfcbank",
+      "input": "HDFC Bank",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 11657,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 7,
+      "promptTokens": 1867,
+      "completionTokens": 1067,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 13304883838976,
+      "yahooPrice": 862,
+      "reportMarketCap": 13304883838976,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-reliance",
+      "input": "Reliance Industries",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 7288,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 78,
+      "metricsFilled": 8,
+      "promptTokens": 1860,
+      "completionTokens": 1072,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 18075321630720,
+      "yahooPrice": 1335.7,
+      "reportMarketCap": 18075321630720,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-apple",
+      "input": "Apple",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 7636,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 1742,
+      "completionTokens": 952,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 5022321999872,
+      "yahooPrice": 345.6,
+      "reportMarketCap": 5022467227648,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 11802,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 1796,
+      "completionTokens": 1262,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3465508028416,
+      "yahooPrice": 466.66,
+      "reportMarketCap": 3466733289472,
+      "marketCapDiffPct": 0.04,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 9333,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 1954,
+      "completionTokens": 1037,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3626879156224,
+      "yahooPrice": 150.2,
+      "reportMarketCap": 3625671720960,
+      "marketCapDiffPct": 0.03,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "group": "public",
+      "run": 1,
+      "ms": 11832,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 2178,
+      "completionTokens": 1432,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3537229578240,
+      "yahooPrice": 287.72,
+      "reportMarketCap": 3537536811008,
+      "marketCapDiffPct": 0.01,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "group": "public",
+      "run": 1,
+      "ms": 7722,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 65,
+      "metricsFilled": 8,
+      "promptTokens": 1949,
+      "completionTokens": 1066,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 1244931424256,
+      "yahooPrice": 4198.8,
+      "reportMarketCap": 1244931424256,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-cargill",
+      "input": "Cargill",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 4681,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 12,
+      "metricsFilled": 0,
+      "promptTokens": 2122,
+      "completionTokens": 500,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 9847,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 12,
+      "metricsFilled": 0,
+      "promptTokens": 1908,
+      "completionTokens": 753,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": false,
+        "tickerPrivate": false,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": false,
+      "failed": [
+        "marketPrivate",
+        "tickerPrivate"
+      ]
+    },
+    {
+      "id": "fk-xyz",
+      "input": "Xyzabc Holdings",
+      "category": "fake",
+      "group": "fake",
+      "run": 1,
+      "ms": 12579,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 10,
+      "metricsFilled": 0,
+      "promptTokens": 1813,
+      "completionTokens": 375,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "decisionPass": true
+      },
+      "pass": true,
+      "failed": []
+    }
+  ]
+}

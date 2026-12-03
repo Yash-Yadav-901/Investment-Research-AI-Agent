@@ -27,6 +27,8 @@ const FULL = flag("full");
 const REPEAT = Math.max(1, Number(val("repeat", 1)));
 const DELAY_SEC = DRY ? 0 : Number(val("delay", 45));
 const ONLY = String(val("only", "")).toLowerCase();
+const MODE = String(val("mode", "workflow")).toLowerCase();
+process.env.ANALYSIS_MODE = MODE;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const line = (c = "-") => console.log(c.repeat(78));
@@ -75,16 +77,18 @@ async function liveDrivers() {
     async function runPipeline(args) {
         if (!pipelineModules) {
             const v2 = await import("../src/services/analysisV2.js");
+            const ma = await import("../src/services/analysisMultiAgent.js");
             const v1 = await import("../src/services/analysysAndResearch.js");
-            pipelineModules = { analyze: v2.researchAndAnalysisV2, schema: v1.InvestmentReportSchema };
+            const analyzeFn = MODE === "multiagent" ? ma.researchAndAnalysisMultiAgent : v2.researchAndAnalysisV2;
+            pipelineModules = { analyze: analyzeFn, schema: v1.InvestmentReportSchema };
         }
         const t0 = Date.now();
         try {
             const res = await pipelineModules.analyze(args);
             const parsed = pipelineModules.schema.safeParse(res.report);
-            return { ok: true, report: res.report, schemaValid: parsed.success, ms: Date.now() - t0 };
+            return { ok: true, report: res.report, trace: res.trace ?? null, schemaValid: parsed.success, ms: Date.now() - t0 };
         } catch (e) {
-            return { ok: false, error: String(e?.message ?? e).slice(0, 160), ms: Date.now() - t0 };
+            return { ok: false, error: String(e?.message ?? e).slice(0, 260), ms: Date.now() - t0 };
         }
     }
 
@@ -224,15 +228,33 @@ async function main() {
             const mcapInfo = yahooRef
                 ? `  mcap=${row.reportMarketCap ?? "null"} vs yahoo=${row.yahooMarketCap ?? "null"} (${row.marketCapDiffPct ?? "n/a"}%, yahooPrice=${row.yahooPrice ?? "null"})`
                 : "";
+            const traceInfo = row.promptTokens !== null
+                ? `  tokens=${row.promptTokens}/${row.completionTokens} rev=${row.revisions}`
+                : "";
             console.log(
-                `${mark}  ${c.input.padEnd(20)} run ${k}  ${row.ok ? `${row.decision} ${row.confidence}%  metrics ${row.metricsFilled}/8  ${(row.ms / 1000).toFixed(1)}s${mcapInfo}` : `ERROR: ${row.error}`}${row.pass ? "" : `  failed: ${row.failed.join(", ")}`}`
+                `${mark}  ${c.input.padEnd(20)} run ${k}  ${row.ok ? `${row.decision} ${row.confidence}%  metrics ${row.metricsFilled}/8  ${(row.ms / 1000).toFixed(1)}s${mcapInfo}${traceInfo}` : `ERROR: ${row.error}`}${row.pass ? "" : `  failed: ${row.failed.join(", ")}`}`
             );
+            if (!row.ok && /tokens per day|TPD|daily.*limit/i.test(row.error || "")) {
+                console.log(`\nSTOPPING: hit daily token limit after ${pipelineRows.length} of ${jobs.length} pipeline runs.`);
+                break;
+            }
             if (i < jobs.length - 1 && DELAY_SEC > 0) await sleep(DELAY_SEC * 1000);
         }
     }
 
+    let modelsMeta = null;
+    if (MODE === "multiagent") {
+        const { MODELS } = await import("../src/config/models.js");
+        modelsMeta = { ...MODELS };
+    }
+
     const summary = summarize(resolveRows, pipelineRows);
-    const meta = { date: new Date().toISOString().slice(0, 10), model: process.env.GROQ_MODEL, dryRun: DRY };
+    const meta = {
+        date: new Date().toISOString().slice(0, 10),
+        mode: MODE,
+        ...(modelsMeta ? { models: modelsMeta } : { model: process.env.GROQ_MODEL }),
+        dryRun: DRY,
+    };
     const md = toMarkdown(summary, meta, resolveRows, pipelineRows);
 
     console.log();
@@ -243,11 +265,14 @@ async function main() {
     const outDir = path.join(here, "results");
     await fs.mkdir(outDir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const base = DRY ? "dry-run" : "latest";
+    const base = DRY ? `${MODE}-dry-run` : `${MODE}-latest`;
     await fs.writeFile(path.join(outDir, `${base}.md`), md);
     await fs.writeFile(path.join(outDir, `${base}.json`), JSON.stringify({ meta, summary, resolveRows, pipelineRows }, null, 2));
-    if (!DRY) await fs.writeFile(path.join(outDir, `run-${stamp}.json`), JSON.stringify({ meta, summary, resolveRows, pipelineRows }, null, 2));
-    console.log(`\nSaved: eval/results/${base}.md and ${base}.json`);
+    if (!DRY) {
+        await fs.writeFile(path.join(outDir, `${MODE}-run-${stamp}.md`), md);
+        await fs.writeFile(path.join(outDir, `${MODE}-run-${stamp}.json`), JSON.stringify({ meta, summary, resolveRows, pipelineRows }, null, 2));
+    }
+    console.log(`\nSaved: evals/results/${base}.md and ${base}.json`);
 }
 
 main()
