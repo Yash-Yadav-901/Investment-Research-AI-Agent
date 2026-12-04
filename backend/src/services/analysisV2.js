@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 import { ChatGroq } from "@langchain/groq";
+import { searchYahoo } from "./resolveCompany.js";
+import { checkPrivateNewsSuggestsPublic } from "./privateGuardrail.js";
 import {
     baseModel,
     getLivePriceTool,
@@ -308,7 +310,7 @@ async function analyst(args) {
 
 /* ---------- step 6: assemble (code owns numbers + flags) ---------- */
 
-function assemble({ cls, data, mismatch, validationLimitations, analysis }) {
+async function assemble({ cls, data, mismatch, validationLimitations, analysis, verifyTicker = searchYahoo }) {
     const isPrivate = !cls.isPublic;
     const f = data.fundamentals;
     const p = data.price;
@@ -337,27 +339,9 @@ function assemble({ cls, data, mismatch, validationLimitations, analysis }) {
     const newsAvailable = data.news?.status === "SUCCESS" && newsResults.length > 0;
 
     const limitations = [...validationLimitations];
-    const firstWordMatch = String(cls.cleanName || "")
-        .toLowerCase()
-        .replace(/&/g, " and ")
-        .replace(/[^a-z0-9]+/g, " ")
-        .split(" ")
-        .find((w) => w.length > 1 && !STOP_WORDS.has(w));
-    const firstWordRegex = firstWordMatch ? new RegExp(`\\b${firstWordMatch}\\b`, "i") : null;
-
-    const newsSuggestsPublic = isPrivate && newsResults.some((n) => {
-        const title = n?.title ?? "";
-        const snippet = String(n?.content ?? "").slice(0, 200);
-        const hasExchangeTicker = (text) => /\b(NSE|BSE|NASDAQ|NYSE):\s*[A-Za-z0-9&-]+/i.test(text);
-
-        if (firstWordRegex) {
-            return (
-                (hasExchangeTicker(title) && firstWordRegex.test(title)) ||
-                (hasExchangeTicker(snippet) && firstWordRegex.test(snippet))
-            );
-        }
-        return hasExchangeTicker(title) || hasExchangeTicker(snippet);
-    });
+    const newsSuggestsPublic = isPrivate
+        ? await checkPrivateNewsSuggestsPublic(cls.cleanName, newsResults, verifyTicker)
+        : false;
 
     if (newsSuggestsPublic) {
         limitations.push("News suggests this company may be publicly listed; the ticker could not be verified.");
@@ -465,6 +449,7 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                     cache.cls = clsRes.parsed;
                     stepMap.set("classify", {
                         node: "classify",
+                        model: process.env.GROQ_MODEL || null,
                         ms: Date.now() - tCls,
                         promptTokens: clsRes.promptTokens,
                         completionTokens: clsRes.completionTokens,
@@ -493,6 +478,7 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                 cache.analysis = anRes.parsed;
                 stepMap.set("analyst", {
                     node: "analyst",
+                    model: process.env.GROQ_MODEL || null,
                     ms: Date.now() - tAn,
                     promptTokens: anRes.promptTokens,
                     completionTokens: anRes.completionTokens,
@@ -501,13 +487,14 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
             console.log(`🧠 [V2] Analyst completed. Verdict: ${cache.analysis?.verdict?.decision} (Confidence: ${cache.analysis?.verdict?.confidenceScore}%)`);
 
             const tAsm = Date.now();
-            const report = assemble({
+            const report = await assemble({
                 cls: cache.cls,
                 data: cache.data,
                 mismatch,
                 validationLimitations: limitations,
                 analysis: cache.analysis,
             });
+            const compact = compactData({ cls: cache.cls, data: cache.data, mismatch });
             stepMap.set("assemble", { node: "assemble", ms: Date.now() - tAsm, promptTokens: 0, completionTokens: 0 });
             console.log(`🏁 [V2] Report successfully assembled for "${report.metadata.companyName}" (${report.metadata.ticker})`);
 
@@ -515,7 +502,7 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                 success: true,
                 generatedAt: new Date().toISOString(),
                 report,
-                trace: { steps: [...stepMap.values()], revisions: 0 },
+                trace: { steps: [...stepMap.values()], revisions: 0, compactData: compact },
             };
         } catch (error) {
             const rawMessage = error instanceof Error ? error.message : String(error);
@@ -563,4 +550,5 @@ export {
     compactData,
     AnalystSchema,
     assemble,
+    checkPrivateNewsSuggestsPublic,
 };

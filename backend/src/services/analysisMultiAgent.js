@@ -87,7 +87,11 @@ async function ensureCheckpointer() {
         throw new Error("DATABASE_URL is required for multi-agent checkpointing.");
     }
     if (!sharedPool) {
-        sharedPool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+        sharedPool = new pg.Pool({
+            connectionString: process.env.DATABASE_URL,
+            connectionTimeoutMillis: 15000,
+            idleTimeoutMillis: 20000,
+        });
         sharedCheckpointer = new PostgresSaver(sharedPool, undefined, { schema: "langgraph" });
     }
     if (!setupPromise) {
@@ -202,17 +206,26 @@ function createRoleModel(role, maxTokens) {
             temperature: 0,
             maxTokens,
             maxRetries: 0,
+            timeout: 45000,
             ...(isGptOss ? { reasoningEffort: effort } : {}),
         }),
     };
 }
+
+export const REVIEWER_SYSTEM_PROMPT =
+    "You are a strict compliance reviewer. Check every claim in the provided analysis/report against the retrieved data JSON. " +
+    "Only flag genuine unsupported/hallucinated claims or contradictions with numbers/news. " +
+    "Set approved=false and severity='high' only if a material factual claim contradicts or is absent from the data.";
 
 async function invokeRoleLlm({ role, schema, maxTokens, messages }) {
     const { modelId, llm } = createRoleModel(role, maxTokens);
     const totalChars = messages.reduce((s, m) => s + String(m.content || "").length, 0);
     const estimated = Math.ceil(totalChars / 4) + maxTokens;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let lengthRetried = false;
+    let networkRetries = 0;
+
+    for (let attempt = 0; attempt < 4; attempt++) {
         const consumed = await acquireModelTokens(modelId, estimated);
         try {
             const res = await llm.withStructuredOutput(schema, { includeRaw: true }).invoke(messages);
@@ -220,7 +233,7 @@ async function invokeRoleLlm({ role, schema, maxTokens, messages }) {
             const promptTokens = usage.input_tokens ?? res.raw?.response_metadata?.tokenUsage?.promptTokens ?? 0;
             const completionTokens = usage.output_tokens ?? res.raw?.response_metadata?.tokenUsage?.completionTokens ?? 0;
             reconcileModelTokens(modelId, consumed, promptTokens + completionTokens);
-            return { parsed: res.parsed, promptTokens, completionTokens };
+            return { parsed: res.parsed, promptTokens, completionTokens, model: modelId };
         } catch (err) {
             const msg = explainModelError(err);
             const rawMsg = String(err?.message ?? err);
@@ -230,8 +243,16 @@ async function invokeRoleLlm({ role, schema, maxTokens, messages }) {
                 rlErr.retryAfterMs = getRetryDelayMs(msg);
                 throw rlErr;
             }
+            const isNetworkErr = /connection error|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|fetch failed|socket hang up|timed out/i.test(rawMsg);
+            if (isNetworkErr && networkRetries < 2) {
+                networkRetries++;
+                console.warn(`⚠️ [MultiAgent] ${role} network error (${rawMsg.slice(0, 80)}). Retry ${networkRetries}/2 in ${networkRetries * 3}s...`);
+                await sleep(networkRetries * 3000);
+                continue;
+            }
             const isJsonErr = /json_validate_failed|max completion tokens|Failed to validate JSON/i.test(rawMsg);
-            if (isJsonErr && attempt === 0) {
+            if (isJsonErr && !lengthRetried) {
+                lengthRetried = true;
                 console.warn(`⚠️ [MultiAgent] ${role} JSON validation error, retrying once with shorter instruction...`);
                 messages = [
                     ...messages,
@@ -260,6 +281,10 @@ const MultiAgentState = Annotation.Root({
     fundamentalsAnalysis: Annotation({ reducer: (_, n) => n, default: () => null }),
     newsAnalysis: Annotation({ reducer: (_, n) => n, default: () => null }),
     review: Annotation({ reducer: (_, n) => n, default: () => null }),
+    reviewHistory: Annotation({
+        reducer: (prev, next) => [...(prev ?? []), ...(Array.isArray(next) ? next : [next])],
+        default: () => [],
+    }),
     revisions: Annotation({ reducer: (_, n) => n, default: () => 0 }),
     revisionTarget: Annotation({ reducer: (_, n) => n, default: () => null }),
     supervisorOut: Annotation({ reducer: (_, n) => n, default: () => null }),
@@ -286,8 +311,9 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         const ms = Date.now() - t0;
         const promptTokens = out?.__tokens?.promptTokens ?? 0;
         const completionTokens = out?.__tokens?.completionTokens ?? 0;
+        const model = out?.__tokens?.model ?? null;
         if (out && "__tokens" in out) delete out.__tokens;
-        traceSteps.push({ node: nodeName, ms, promptTokens, completionTokens });
+        traceSteps.push({ node: nodeName, model, ms, promptTokens, completionTokens });
         return out;
     };
 
@@ -302,7 +328,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
             };
             return { cls, resolvedTicker: state.tickerInput };
         }
-        const { parsed, promptTokens, completionTokens } = await invokeRoleLlm({
+        const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
             role: "classifier",
             schema: ClassifySchema,
             maxTokens: 400,
@@ -322,7 +348,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         return {
             cls: parsed,
             resolvedTicker,
-            __tokens: { promptTokens, completionTokens },
+            __tokens: { promptTokens, completionTokens, model },
         };
     });
 
@@ -457,7 +483,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
                 ? { revisionIssues: state.review.issues }
                 : {}),
         };
-        const { parsed, promptTokens, completionTokens } = await invokeRoleLlm({
+        const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
             role: "fundamentalsAnalyst",
             schema: FundamentalsAnalysisSchema,
             maxTokens: 1500,
@@ -476,7 +502,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         });
         return {
             fundamentalsAnalysis: parsed,
-            __tokens: { promptTokens, completionTokens },
+            __tokens: { promptTokens, completionTokens, model },
         };
     });
 
@@ -507,7 +533,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
                 ? { revisionIssues: state.review.issues }
                 : {}),
         };
-        const { parsed, promptTokens, completionTokens } = await invokeRoleLlm({
+        const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
             role: "newsAnalyst",
             schema: NewsAnalysisSchema,
             maxTokens: 2000,
@@ -525,7 +551,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         });
         return {
             newsAnalysis: parsed,
-            __tokens: { promptTokens, completionTokens },
+            __tokens: { promptTokens, completionTokens, model },
         };
     });
 
@@ -547,17 +573,14 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
             fundamentalsAnalysis: state.fundamentalsAnalysis,
             newsAnalysis: state.newsAnalysis,
         };
-        const { parsed, promptTokens, completionTokens } = await invokeRoleLlm({
+        const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
             role: "reviewer",
             schema: ReviewerSchema,
             maxTokens: 2000,
             messages: [
                 {
                     role: "system",
-                    content:
-                        "You are a strict compliance reviewer. Check every claim in fundamentalsAnalysis and newsAnalysis against the retrieved data JSON. " +
-                        "Only flag genuine unsupported/hallucinated claims or contradictions with numbers/news. " +
-                        "Set approved=false and severity='high' only if a material factual claim contradicts or is absent from the data.",
+                    content: REVIEWER_SYSTEM_PROMPT,
                 },
                 { role: "user", content: JSON.stringify(payload) },
             ],
@@ -566,11 +589,25 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         const hasHigh = !parsed.approved && parsed.issues.some((i) => i.severity === "high");
         const canRevise = hasHigh && (state.revisions ?? 0) < 1;
         const highIssue = parsed.issues.find((i) => i.severity === "high");
+        const formattedIssues = (parsed.issues ?? []).map(({ claim, why, severity }) => ({
+            claim,
+            why,
+            severity,
+        }));
         return {
             review: parsed,
+            reviewHistory: [
+                {
+                    round: (state.reviewHistory?.length ?? 0) + 1,
+                    approved: Boolean(parsed.approved),
+                    triggeredRevision: canRevise,
+                    revisionTarget: canRevise ? (highIssue?.owner || "fundamentalsAnalyst") : null,
+                    issues: formattedIssues,
+                },
+            ],
             revisions: canRevise ? (state.revisions ?? 0) + 1 : (state.revisions ?? 0),
             revisionTarget: canRevise ? (highIssue?.owner || "fundamentalsAnalyst") : null,
-            __tokens: { promptTokens, completionTokens },
+            __tokens: { promptTokens, completionTokens, model },
         };
     });
 
@@ -590,7 +627,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
             newsAnalysis: state.newsAnalysis,
             reviewIssues: state.review?.issues ?? [],
         };
-        const { parsed, promptTokens, completionTokens } = await invokeRoleLlm({
+        const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
             role: "supervisor",
             schema: SupervisorSchema,
             maxTokens: 2000,
@@ -609,7 +646,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
         });
         return {
             supervisorOut: parsed,
-            __tokens: { promptTokens, completionTokens },
+            __tokens: { promptTokens, completionTokens, model },
         };
     });
 
@@ -640,7 +677,7 @@ function buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks = null }) {
             },
         };
 
-        const report = v2Assemble({
+        const report = await v2Assemble({
             cls: state.cls,
             data: {
                 ticker: state.resolvedTicker,
@@ -701,11 +738,14 @@ export async function researchAndAnalysisMultiAgent({ companyName, ticker, runId
     const effectiveRunId = runId || crypto.randomUUID();
     const { checkpointer } = await ensureCheckpointer();
 
-    await redisClient.set(
-        `run:${effectiveRunId}`,
-        JSON.stringify({ companyName: rawInput, userId: userId ?? null, startedAt: Date.now() }),
-        { EX: 3600 }
-    ).catch((err) => console.warn("[MultiAgent] Redis run key set warning:", err?.message));
+    await Promise.race([
+        redisClient.set(
+            `run:${effectiveRunId}`,
+            JSON.stringify({ companyName: rawInput, userId: userId ?? null, startedAt: Date.now() }),
+            { EX: 3600 }
+        ).catch((err) => console.warn("[MultiAgent] Redis run key set warning:", err?.message)),
+        sleep(3000),
+    ]);
 
     const traceSteps = [];
     const compiled = buildMultiAgentGraph({ checkpointer, traceSteps, _testHooks });
@@ -744,6 +784,25 @@ export async function researchAndAnalysisMultiAgent({ companyName, ticker, runId
         console.warn(`[MultiAgent] deleteThread warning for ${effectiveRunId}:`, err?.message);
     });
 
+    const compact = finalState?.cls
+        ? compactData({
+            cls: finalState.cls,
+            data: {
+                ticker: finalState.resolvedTicker,
+                price: finalState.price,
+                fundamentals: finalState.fundamentals,
+                news: finalState.news,
+            },
+            mismatch: Boolean(finalState.mismatch),
+        })
+        : null;
+
+    const finalReviewIssues = (finalState?.review?.issues ?? []).map(({ claim, why, severity }) => ({
+        claim,
+        why,
+        severity,
+    }));
+
     const totalPrompt = traceSteps.reduce((s, x) => s + x.promptTokens, 0);
     const totalCompletion = traceSteps.reduce((s, x) => s + x.completionTokens, 0);
     const trace = {
@@ -751,6 +810,9 @@ export async function researchAndAnalysisMultiAgent({ companyName, ticker, runId
         models: { ...MODELS },
         steps: traceSteps,
         revisions: finalState?.revisions ?? 0,
+        reviewIssues: finalReviewIssues,
+        reviews: finalState?.reviewHistory ?? [],
+        compactData: compact,
     };
 
     console.log(`\n📊 [MultiAgent Trace Summary] runId=${effectiveRunId} | revisions=${trace.revisions} | totalTokens=${totalPrompt} in / ${totalCompletion} out`);
@@ -759,4 +821,39 @@ export async function researchAndAnalysisMultiAgent({ companyName, ticker, runId
     }
 
     return { report: finalState.report, trace };
+}
+
+export async function runReviewerAudit({ data, report }) {
+    const payload = { data, report };
+    const MAX_429_RETRIES = 2;
+    for (let attempt = 0; attempt <= MAX_429_RETRIES; attempt++) {
+        try {
+            const { parsed, promptTokens, completionTokens, model } = await invokeRoleLlm({
+                role: "reviewer",
+                schema: ReviewerSchema,
+                maxTokens: 2000,
+                messages: [
+                    { role: "system", content: REVIEWER_SYSTEM_PROMPT },
+                    { role: "user", content: JSON.stringify(payload) },
+                ],
+            });
+            const issues = (parsed?.issues ?? []).map(({ claim, why, severity }) => ({ claim, why, severity }));
+            return {
+                approved: Boolean(parsed?.approved),
+                issues,
+                model,
+                promptTokens,
+                completionTokens,
+            };
+        } catch (err) {
+            const isDailyQuota = /tokens per day|TPD/i.test(err?.message || "");
+            const hasRetryAfter = !isDailyQuota && typeof err?.retryAfterMs === "number" && err.retryAfterMs > 0 && err.retryAfterMs <= 120000;
+            if (hasRetryAfter && attempt < MAX_429_RETRIES) {
+                console.warn(`⚠️ [Audit] 429 rate limit on reviewer model ${MODELS.reviewer}. Waiting ${err.retryAfterMs}ms...`);
+                await sleep(err.retryAfterMs);
+                continue;
+            }
+            throw err;
+        }
+    }
 }

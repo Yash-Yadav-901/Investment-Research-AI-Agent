@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "date": "2026-12-04",
+    "mode": "workflow",
+    "model": "openai/gpt-oss-120b",
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 1,
+      "errors": 0,
+      "passed": 1,
+      "accuracy": 100,
+      "statusAccuracy": 100,
+      "tickerAccuracy": null,
+      "tickerChecks": 0,
+      "collisionDetection": null,
+      "collisionChecks": 0,
+      "falsePopupRate": null,
+      "missedCollisions": 0,
+      "byCategory": {
+        "private": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": {
+      "runs": 1,
+      "successRate": 100,
+      "schemaValidRate": 100,
+      "passRate": 100,
+      "privateGuardrails": {
+        "runs": 1,
+        "passed": 1
+      },
+      "avgMetricsFilled": null,
+      "publicRuns": 0,
+      "totalPromptTokens": 1911,
+      "totalCompletionTokens": 848,
+      "totalRevisions": 0,
+      "latencySec": {
+        "mean": 7.6,
+        "median": 7.6,
+        "p95": 7.6
+      },
+      "stability": null
+    }
+  },
+  "resolveRows": [
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": [
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 7638,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 10,
+      "metricsFilled": 0,
+      "promptTokens": 1911,
+      "completionTokens": 848,
+      "revisions": 0,
+      "steps": [
+        {
+          "node": "classify",
+          "model": "openai/gpt-oss-120b",
+          "ms": 747,
+          "promptTokens": 308,
+          "completionTokens": 96
+        },
+        {
+          "node": "fetchAll",
+          "ms": 4822,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "validate",
+          "ms": 0,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "analyst",
+          "model": "openai/gpt-oss-120b",
+          "ms": 2061,
+          "promptTokens": 1603,
+          "completionTokens": 752
+        },
+        {
+          "node": "assemble",
+          "ms": 6,
+          "promptTokens": 0,
+          "completionTokens": 0
+        }
+      ],
+      "models": null,
+      "reviewIssues": null,
+      "reviews": null,
+      "report": {
+        "metadata": {
+          "ticker": "PRIVATE",
+          "companyName": "Koch Industries",
+          "marketType": "PRIVATE",
+          "companySummary": "Koch Industries is a privately held company. No public financial data is available."
+        },
+        "verdict": {
+          "decision": "PASS",
+          "confidenceScore": 10
+        },
+        "financialMetrics": {
+          "price": null,
+          "currency": null,
+          "peRatio": null,
+          "debtToEquity": null,
+          "marketCap": null,
+          "profitMargins": null,
+          "returnOnEquity": null,
+          "revenueGrowth": null,
+          "earningsGrowth": null
+        },
+        "keyCatalysts": [],
+        "investmentRisks": [],
+        "recentNews": [
+          {
+            "headline": "Koch Industries",
+            "summary": "Basic company profile information including headquarters and industry.",
+            "url": "https://tavily.com/knowledge/company/XQEiWHSkfWXn"
+          },
+          {
+            "headline": "Koch Industries Culture | Comparably",
+            "summary": "Describes Koch Industries as an American multinational corporation with many subsidiaries.",
+            "url": "https://www.comparably.com/companies/koch-industries"
+          },
+          {
+            "headline": "Why dozens of farmers are suing fertilizer companies • Tennessee Lookout",
+            "summary": "Mentions Koch's announced ammonia prices and links to broader litigation against fertilizer producers.",
+            "url": "https://tennesseelookout.com/2026/12/03/why-dozens-of-farmers-are-suing-fertilizer-companies"
+          },
+          {
+            "headline": "Why are dozens of farmers suing fertilizer companies? - MinnPost",
+            "summary": "Notes lawsuits accusing major fertilizer producers, including Koch, of price‑fixing.",
+            "url": "https://www.minnpost.com/environment/2026/12/why-are-dozens-of-farmers-suing-fertilizer-companies"
+          }
+        ],
+        "dataQuality": {
+          "priceAvailable": false,
+          "fundamentalsAvailable": false,
+          "newsAvailable": true,
+          "limitations": [
+            "Company is privately held — no public financial data available."
+          ]
+        },
+        "decisionAnalysis": {
+          "valuationAssessment": "Valuation cannot be assessed due to lack of public pricing data.",
+          "financialHealthAssessment": "Financial health cannot be assessed; no balance sheet or income statement is available.",
+          "growthAssessment": "Growth cannot be assessed; metrics are missing and the company is private.",
+          "newsSentimentAssessment": "News sentiment is mixed, with neutral profile information and negative litigation coverage.",
+          "riskAssessment": "Key risks cannot be quantified without financial disclosures; litigation risk is noted in news.",
+          "finalDecisionReason": "The company is private with no public financial metrics, making a reliable investment assessment impossible.",
+          "evidenceUsed": [
+            {
+              "claim": "Company is private with no public financial data.",
+              "evidence": "isPublic: false",
+              "source": "Yahoo Finance"
+            },
+            {
+              "claim": "No valuation data available.",
+              "evidence": "price: null",
+              "source": "Yahoo Finance"
+            },
+            {
+              "claim": "Litigation risk noted in recent news.",
+              "evidence": "Why dozens of farmers are suing fertilizer companies • Tennessee Lookout",
+              "source": "Tavily"
+            },
+            {
+              "claim": "Company profile confirms multinational status.",
+              "evidence": "Koch Industries Culture | Comparably",
+              "source": "Tavily"
+            }
+          ]
+        },
+        "rationale": "Because Koch Industries is privately held and lacks publicly disclosed financials, there is insufficient information to evaluate valuation, financial health, or growth. The mixed news sentiment does not outweigh the data gap, leading to a PASS recommendation.",
+        "disclaimer": "This investment report is for informational purposes only and is not personalized financial advice. Always consult a qualified financial advisor before making investment decisions."
+      },
+      "compactData": {
+        "company": "Koch Industries",
+        "exchange": null,
+        "country": null,
+        "isPublic": false,
+        "dataMismatch": false,
+        "price": null,
+        "currency": null,
+        "metrics": null,
+        "fundamentalsSource": "Yahoo Finance",
+        "growthBasis": "latest quarter YoY",
+        "profile": {
+          "sector": null,
+          "industry": null,
+          "summary": ""
+        },
+        "news": [
+          {
+            "title": "Koch Industries",
+            "url": "https://tavily.com/knowledge/company/XQEiWHSkfWXn",
+            "content": "# Koch Industries\nID: XQEiWHSkfWXn\nWebsite: www.kochmm.com\nLegal name: Koch Industries, Inc\nHeadquarters: 4107 Valley Industrial Blvd S, Shakopee, Minnesota 55379, US\nLinkedIn: www.linkedin.com/company/koch-industries_2 · 4,448 followers\nIndustry: Ma",
+            "date": null
+          },
+          {
+            "title": "Reliance (NYSE:RS) Stock: Insider Stephen Paul Koch Sells 2,847 Shares",
+            "url": "https://www.marketbeat.com/instant-alerts/insider-reliance-nyse-rs-stock-insider-stephen-paul-koch-sells-2847-shares-2026-12-02",
+            "content": "(GME) Expected to Release Earnings on Tuesday By MarketBeat | December 1, 2026 [...] Log in Free Trial\n\nImage 6Search\n\n→ Every Starlink dish pays this stock(From Behind the Markets)(Ad)Image 7: tc pixel\n\n# Reliance (NYSE:RS) Stock: Insider Stephen Pa",
+            "date": "Thu, 03 Dec 2026 00:00:00 GMT"
+          },
+          {
+            "title": "Koch Industries Culture | Comparably",
+            "url": "https://www.comparably.com/companies/koch-industries",
+            "content": "Koch Industries, Inc. is an American multinational corporation based in Wichita, Kansas with subsidiaries in numerous industries. Read More",
+            "date": "Fri, 27 Nov 2026 11:00:00 GMT"
+          },
+          {
+            "title": "Why dozens of farmers are suing fertilizer companies • Tennessee Lookout",
+            "url": "https://tennesseelookout.com/2026/12/03/why-dozens-of-farmers-are-suing-fertilizer-companies",
+            "content": "Farmers accuse fertilizer producers of coordinating price increases rather than competing with one another. For example, in July 2023, Koch announced ammonia prices of $465 to $470 per ton at terminals in Illinois, Ohio and Indiana. The following day",
+            "date": "Thu, 03 Dec 2026 10:55:32 GMT"
+          },
+          {
+            "title": "Why are dozens of farmers suing fertilizer companies? - MinnPost",
+            "url": "https://www.minnpost.com/environment/2026/12/why-are-dozens-of-farmers-suing-fertilizer-companies",
+            "content": "Farmers across the country filed dozens of civil lawsuits since early March, accusing five of the world’s largest fertilizer producers — Nutrien, CF Industries, Mosaic, Yara and Koch — of colluding to “fix, raise, and maintain fertilizer prices at su",
+            "date": "Thu, 03 Dec 2026 18:00:00 GMT"
+          }
+        ],
+        "toolStatus": {
+          "price": "SKIPPED",
+          "fundamentals": "SKIPPED",
+          "news": "SUCCESS"
+        }
+      },
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    }
+  ]
+}

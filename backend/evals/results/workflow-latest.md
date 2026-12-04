@@ -1,6 +1,6 @@
 ## Evaluation results
 
-- Date: 2026-12-03
+- Date: 2026-12-04
 - Mode: workflow
 - Model: openai/gpt-oss-120b
 - Resolver cases: 32 scored
@@ -33,17 +33,16 @@
 |---|---|
 | Runs completed without error | 100% of 12 |
 | Report schema valid | 100% |
-| Runs meeting all expectations | 91.7% |
-| Private-company guardrails (PASS, 5-20% confidence, null metrics) | 1 / 2 |
+| Runs meeting all expectations | 100% |
+| Private-company guardrails (PASS, 5-20% confidence, null metrics) | 2 / 2 |
 | Average metrics filled per public report | 7.9 / 8 |
-| Latency, seconds (mean / median / p95) | 9.6 / 9.3 / 14.3 |
+| Latency, seconds (mean / median / p95) | 9.4 / 7.7 / 14.3 |
 | Verdict stability across repeats | not measured (use --repeat 3) |
-| Tokens across runs (prompt / completion) | 22929 / 11750 |
+| Tokens across runs (prompt / completion) | 22932 / 11845 |
 | Total reviewer revisions | 0 |
 
 ### Failures to review
 
 - Resolver: "Mahindra" expected MULTIPLE, got NO_MATCH (failed: status, includes)
-- Pipeline: "Koch Industries" run 1 failed: marketPrivate, tickerPrivate
 
 _A failure can be a system bug or a wrong expectation in eval/dataset.js. Check each one by hand._

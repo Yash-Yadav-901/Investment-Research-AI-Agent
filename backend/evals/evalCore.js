@@ -64,6 +64,12 @@ export function scorePipeline(testCase, outcome, runIndex = 1, yahooRef = null) 
         promptTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.promptTokens || 0), 0) : null,
         completionTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.completionTokens || 0), 0) : null,
         revisions: outcome.trace ? (outcome.trace.revisions ?? 0) : null,
+        steps: outcome.trace?.steps ?? null,
+        models: outcome.trace?.models ?? null,
+        reviewIssues: outcome.trace?.reviewIssues ?? null,
+        reviews: outcome.trace?.reviews ?? null,
+        report: outcome.ok ? (outcome.report ?? null) : null,
+        compactData: outcome.trace?.compactData ?? null,
         checks: {},
     };
 

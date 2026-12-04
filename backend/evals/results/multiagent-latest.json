@@ -1,0 +1,1713 @@
+{
+  "meta": {
+    "date": "2026-12-04",
+    "mode": "multiagent",
+    "models": {
+      "classifier": "openai/gpt-oss-120b",
+      "fundamentalsAnalyst": "openai/gpt-oss-20b",
+      "newsAnalyst": "openai/gpt-oss-20b",
+      "reviewer": "openai/gpt-oss-120b",
+      "supervisor": "openai/gpt-oss-120b",
+      "chat": "openai/gpt-oss-20b"
+    },
+    "dryRun": false
+  },
+  "summary": {
+    "resolve": {
+      "scoredCases": 32,
+      "errors": 0,
+      "passed": 32,
+      "accuracy": 100,
+      "statusAccuracy": 100,
+      "tickerAccuracy": 100,
+      "tickerChecks": 21,
+      "collisionDetection": 100,
+      "collisionChecks": 6,
+      "falsePopupRate": 0,
+      "missedCollisions": 0,
+      "byCategory": {
+        "india-single": {
+          "total": 10,
+          "passed": 10
+        },
+        "ticker-collision": {
+          "total": 3,
+          "passed": 3
+        },
+        "global-single": {
+          "total": 7,
+          "passed": 7
+        },
+        "brand-name": {
+          "total": 1,
+          "passed": 1
+        },
+        "ambiguous-name": {
+          "total": 3,
+          "passed": 3
+        },
+        "explicit-ticker": {
+          "total": 4,
+          "passed": 4
+        },
+        "private": {
+          "total": 3,
+          "passed": 3
+        },
+        "fake": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    },
+    "pipeline": {
+      "runs": 12,
+      "successRate": 100,
+      "schemaValidRate": 100,
+      "passRate": 100,
+      "privateGuardrails": {
+        "runs": 2,
+        "passed": 2
+      },
+      "avgMetricsFilled": 7.9,
+      "publicRuns": 9,
+      "totalPromptTokens": 70565,
+      "totalCompletionTokens": 35096,
+      "totalRevisions": 5,
+      "latencySec": {
+        "mean": 21.9,
+        "median": 14.1,
+        "p95": 41
+      },
+      "stability": null
+    }
+  },
+  "resolveRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TCS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tcs",
+      "input": "TCS",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TCS.TO"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-infosys",
+      "input": "Infosys",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-wipro",
+      "input": "Wipro",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "WIPRO.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-hdfcbank",
+      "input": "HDFC Bank",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "HDFCBANK.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-reliance",
+      "input": "Reliance Industries",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "RELIANCE.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-lt",
+      "input": "Larsen & Toubro",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "LT.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-titan",
+      "input": "Titan Company",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TITAN.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-asianpaints",
+      "input": "Asian Paints",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "ASIANPAINT.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-pwl",
+      "input": "Physics Wallah",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "PWL.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "in-maruti",
+      "input": "Maruti Suzuki",
+      "category": "india-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "MARUTI.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-apple",
+      "input": "Apple",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AAPL",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "MSFT",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-tsla",
+      "input": "Tesla",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TSLA",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "NVDA",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-amzn",
+      "input": "Amazon",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AMZN",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-nflx",
+      "input": "Netflix",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "NFLX",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "gl-toyota",
+      "input": "Toyota Motor",
+      "category": "global-single",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "TM",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "scored": true,
+      "expected": "NO_MATCH|SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-tata",
+      "input": "Tata",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TCS.NS",
+        "TATASTEEL.NS",
+        "TMPV.NS",
+        "TATAPOWER.NS",
+        "TMCV.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-mahindra",
+      "input": "Mahindra",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "TECHM.NS",
+        "KOTAKBANK.NS",
+        "M&M.NS",
+        "M&MFIN.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "am-hdfc",
+      "input": "HDFC",
+      "category": "ambiguous-name",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "HDFCBANK.NS",
+        "HDFCLIFE.NS",
+        "HDFCAMC.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "co-ltm",
+      "input": "LTM",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "LTM",
+        "LTM.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "co-hal",
+      "input": "HAL",
+      "category": "ticker-collision",
+      "scored": true,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "HAL",
+        "HAL.NS"
+      ],
+      "checks": {
+        "status": true,
+        "includes": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "LTM.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-infyns",
+      "input": "INFY.NS",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-infy",
+      "input": "INFY",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "INFY",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "ex-aapl",
+      "input": "AAPL",
+      "category": "explicit-ticker",
+      "scored": true,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "AAPL",
+      "candidatesGot": null,
+      "checks": {
+        "status": true,
+        "ticker": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-cargill",
+      "input": "Cargill",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "pr-byjus",
+      "input": "Byju's",
+      "category": "private",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "fk-xyz",
+      "input": "Xyzabc Holdings",
+      "category": "fake",
+      "scored": true,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-rolex",
+      "input": "Rolex",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "SINGLE",
+      "tickerGot": "ROLEXRINGS.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-boat",
+      "input": "BOAT",
+      "category": "info",
+      "scored": false,
+      "expected": "MULTIPLE",
+      "got": "MULTIPLE",
+      "tickerGot": null,
+      "candidatesGot": [
+        "BOAT.JK",
+        "BOAT.ST"
+      ],
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-spacex",
+      "input": "SpaceX",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-openai",
+      "input": "OpenAI",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-anthropic",
+      "input": "Anthropic",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "SINGLE",
+      "tickerGot": "ANT",
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-stripe",
+      "input": "Stripe",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-databricks",
+      "input": "Databricks",
+      "category": "info",
+      "scored": false,
+      "expected": "NO_MATCH",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    },
+    {
+      "id": "info-facebook",
+      "input": "Facebook",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-zomato",
+      "input": "Zomato",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "NO_MATCH",
+      "tickerGot": null,
+      "candidatesGot": null,
+      "checks": {
+        "status": false
+      },
+      "pass": false,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": [
+        "status"
+      ]
+    },
+    {
+      "id": "info-paytm",
+      "input": "Paytm",
+      "category": "info",
+      "scored": false,
+      "expected": "SINGLE",
+      "got": "SINGLE",
+      "tickerGot": "PAYTM.NS",
+      "candidatesGot": null,
+      "checks": {
+        "status": true
+      },
+      "pass": true,
+      "falsePopup": false,
+      "missedCollision": false,
+      "failed": []
+    }
+  ],
+  "pipelineRows": [
+    {
+      "id": "in-tcs",
+      "input": "Tata Consultancy Services",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 23939,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 78,
+      "metricsFilled": 8,
+      "promptTokens": 5038,
+      "completionTokens": 2445,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 9045218951168,
+      "yahooPrice": 2500,
+      "reportMarketCap": 9045218951168,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-infosys",
+      "input": "Infosys",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 14137,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 65,
+      "metricsFilled": 8,
+      "promptTokens": 5264,
+      "completionTokens": 2798,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 4665550307328,
+      "yahooPrice": 1151.8,
+      "reportMarketCap": 4665550307328,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-hdfcbank",
+      "input": "HDFC Bank",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 11799,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 60,
+      "metricsFilled": 7,
+      "promptTokens": 5308,
+      "completionTokens": 2561,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 13304883838976,
+      "yahooPrice": 862,
+      "reportMarketCap": 13304883838976,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "in-reliance",
+      "input": "Reliance Industries",
+      "category": "india-single",
+      "group": "public",
+      "run": 1,
+      "ms": 36357,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 8354,
+      "completionTokens": 5053,
+      "revisions": 1,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 18075321630720,
+      "yahooPrice": 1335.7,
+      "reportMarketCap": 18075321630720,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-apple",
+      "input": "Apple",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 31165,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 75,
+      "metricsFilled": 8,
+      "promptTokens": 7559,
+      "completionTokens": 4031,
+      "revisions": 1,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 5017381109760,
+      "yahooPrice": 345.26,
+      "reportMarketCap": 5017453985792,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-msft",
+      "input": "Microsoft",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 9777,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 75,
+      "metricsFilled": 8,
+      "promptTokens": 4878,
+      "completionTokens": 2282,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3483182301184,
+      "yahooPrice": 469.04,
+      "reportMarketCap": 3482885292032,
+      "marketCapDiffPct": 0.01,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "gl-nvda",
+      "input": "NVIDIA",
+      "category": "global-single",
+      "group": "public",
+      "run": 1,
+      "ms": 37755,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 65,
+      "metricsFilled": 8,
+      "promptTokens": 8423,
+      "completionTokens": 4412,
+      "revisions": 1,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3657787244544,
+      "yahooPrice": 151.48,
+      "reportMarketCap": 3658753507328,
+      "marketCapDiffPct": 0.03,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "br-google",
+      "input": "Google",
+      "category": "brand-name",
+      "group": "public",
+      "run": 1,
+      "ms": 40954,
+      "ok": true,
+      "error": null,
+      "decision": "INVEST",
+      "confidence": 70,
+      "metricsFilled": 8,
+      "promptTokens": 8216,
+      "completionTokens": 4242,
+      "revisions": 1,
+      "steps": [
+        {
+          "node": "classify",
+          "model": "openai/gpt-oss-120b",
+          "ms": 2138,
+          "promptTokens": 259,
+          "completionTokens": 62
+        },
+        {
+          "node": "fetchPrice",
+          "model": null,
+          "ms": 1362,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fetchFundamentals",
+          "model": null,
+          "ms": 1516,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fetchNews",
+          "model": null,
+          "ms": 8859,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "validate",
+          "model": null,
+          "ms": 44,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fundamentalsAnalyst",
+          "model": "openai/gpt-oss-20b",
+          "ms": 1295,
+          "promptTokens": 582,
+          "completionTokens": 327
+        },
+        {
+          "node": "newsAnalyst",
+          "model": "openai/gpt-oss-20b",
+          "ms": 1526,
+          "promptTokens": 1096,
+          "completionTokens": 633
+        },
+        {
+          "node": "reviewer",
+          "model": "openai/gpt-oss-120b",
+          "ms": 4095,
+          "promptTokens": 2104,
+          "completionTokens": 1394
+        },
+        {
+          "node": "fundamentalsAnalyst",
+          "model": "openai/gpt-oss-20b",
+          "ms": 1083,
+          "promptTokens": 696,
+          "completionTokens": 356
+        },
+        {
+          "node": "reviewer",
+          "model": "openai/gpt-oss-120b",
+          "ms": 2267,
+          "promptTokens": 2131,
+          "completionTokens": 814
+        },
+        {
+          "node": "supervisor",
+          "model": "openai/gpt-oss-120b",
+          "ms": 15894,
+          "promptTokens": 1348,
+          "completionTokens": 656
+        },
+        {
+          "node": "assemble",
+          "model": null,
+          "ms": 0,
+          "promptTokens": 0,
+          "completionTokens": 0
+        }
+      ],
+      "models": {
+        "classifier": "openai/gpt-oss-120b",
+        "fundamentalsAnalyst": "openai/gpt-oss-20b",
+        "newsAnalyst": "openai/gpt-oss-20b",
+        "reviewer": "openai/gpt-oss-120b",
+        "supervisor": "openai/gpt-oss-120b",
+        "chat": "openai/gpt-oss-20b"
+      },
+      "reviewIssues": [],
+      "reviews": [
+        {
+          "round": 1,
+          "approved": false,
+          "triggeredRevision": true,
+          "revisionTarget": "fundamentalsAnalyst",
+          "issues": [
+            {
+              "claim": "valuation sits at a modest 14.85× forward P/E, suggesting a fairly reasonable price relative to earnings growth expectations, while its forward P/E of 18.46 indicates a slight premium for future earnings.",
+              "why": "The statement incorrectly labels the trailing P/E (14.85) as the forward P/E; the data shows forward P/E is 18.46, so the claim about a 14.85× forward P/E is factually inaccurate.",
+              "severity": "high"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "approved": true,
+          "triggeredRevision": false,
+          "revisionTarget": null,
+          "issues": []
+        }
+      ],
+      "report": {
+        "metadata": {
+          "ticker": "GOOG",
+          "companyName": "Alphabet Inc.",
+          "marketType": "GLOBAL",
+          "companySummary": "Alphabet Inc. is a publicly traded technology conglomerate with strong financial health, low leverage, high margins and robust cash reserves, while delivering rapid revenue growth but facing earnings volatility and regulatory risks."
+        },
+        "verdict": {
+          "decision": "INVEST",
+          "confidenceScore": 70
+        },
+        "financialMetrics": {
+          "price": 284.42,
+          "currency": "USD",
+          "peRatio": 14.852221,
+          "debtToEquity": 0.22,
+          "marketCap": 3496659648512,
+          "profitMargins": 0.50031,
+          "returnOnEquity": 0.44286,
+          "revenueGrowth": 0.247,
+          "earningsGrowth": -0.262
+        },
+        "keyCatalysts": [
+          "Q2 2026 revenue up 24% YoY to $119.8B",
+          "Operating profit up 30% YoY to $40.8B",
+          "Strong cloud and AI revenue growth"
+        ],
+        "investmentRisks": [
+          "Earnings miss in Q2 2026 may pressure stock price",
+          "Regulatory investigations into data privacy and antitrust",
+          "Competitive pressure from emerging AI and cloud providers"
+        ],
+        "recentNews": [
+          {
+            "headline": "Alphabet Q2 2026 Earnings Report_Baiduwiki",
+            "summary": "Alphabet reported $119.8B revenue, up 24% YoY, and $40.8B operating profit, up 30% YoY.",
+            "impact": "POSITIVE",
+            "url": "https://baike.baidu.com/en/item/Alphabet%20Q2%202026%20Earnings%20Report/5213378"
+          },
+          {
+            "headline": "Alphabet Inc. $GOOGL Stock Purchased by Empirical Finance LLC",
+            "summary": "Marketbeat alert notes Alphabet’s Q2 earnings of $2.12 EPS, missing consensus of $3.02.",
+            "impact": "NEGATIVE",
+            "url": "https://www.marketbeat.com/instant-alerts/filing-alphabet-inc-googl-stock-purchased-by-empirical-finance-llc-2026-12-01"
+          },
+          {
+            "headline": "GOOG Stock: Alphabet Inc Class C – Financials, Dividends & Price",
+            "summary": "Q3 FY2026 revenue $127.58B, up 24.7% YoY; net income $26.47B, down 24.3%.",
+            "impact": "NEGATIVE",
+            "url": "https://www.fourpercentrule.com/stocks/goog"
+          }
+        ],
+        "dataQuality": {
+          "priceAvailable": true,
+          "fundamentalsAvailable": true,
+          "newsAvailable": true,
+          "limitations": []
+        },
+        "decisionAnalysis": {
+          "valuation": "Alphabet’s valuation sits at a trailing P/E of 14.85×, which is modest relative to its forward P/E of 18.46, indicating a slight premium for future earnings growth expectations.",
+          "financialHealth": "The company maintains strong financial health with a low debt‑to‑equity ratio of 0.22, healthy profit margins of 50.0%, and a robust return on equity of 44.3%. Its liquidity is solid, as shown by a current ratio of 2.79 and ample cash reserves of $265 bn.",
+          "growth": "Revenue grew 24.7% YoY in the latest quarter, but earnings fell 26.2% YoY, reflecting a decline in profitability. Growth is annual (last fiscal year) and not recent.",
+          "newsSentiment": "Alphabet’s recent earnings reports show strong revenue growth but earnings miss, indicating mixed performance. The company’s financials remain robust, yet profitability concerns persist.",
+          "risk": "Key risks include earnings volatility, potential regulatory scrutiny, and competitive pressure in digital advertising and cloud services.",
+          "finalDecisionReason": "Given the strong fundamentals offset by earnings and regulatory concerns, an investment is warranted with moderate confidence.",
+          "evidenceUsed": [
+            {
+              "claim": "valuation sits at a trailing P/E of 14.85× and a forward P/E of 18.46",
+              "evidence": "peRatio: 14.852221, forwardPE: 18.460213",
+              "source": "Yahoo Finance"
+            },
+            {
+              "claim": "low debt‑to‑equity ratio of 0.22, profit margins of 50.0%, and ROE of 44.3%",
+              "evidence": "debtToEquity: 0.22, profitMargins: 0.50031, returnOnEquity: 0.44286",
+              "source": "Yahoo Finance"
+            },
+            {
+              "claim": "current ratio of 2.79 and cash of $265 bn",
+              "evidence": "currentRatio: 2.786, totalCash: 265098002432",
+              "source": "Yahoo Finance"
+            },
+            {
+              "claim": "Alphabet’s Q2 2026 revenue was $119.8B, up 24% YoY",
+              "evidence": "The report showed that Alphabet Inc.'s consolidated total revenue was $119.8 billion, up 24% year-over-year",
+              "source": "Tavily"
+            },
+            {
+              "claim": "Operating profit was $40.8B, up 30% YoY",
+              "evidence": "operating profit was $40.8 billion, up 30% year-over-year",
+              "source": "Tavily"
+            }
+          ]
+        },
+        "rationale": "The company’s valuation is modest with a trailing P/E of 14.85× and a solid balance sheet, evidenced by a debt‑to‑equity of 0.22, 50% profit margins, ROE of 44.3% and $265 bn cash. Recent quarters show 24% revenue growth, yet earnings missed expectations, indicating profitability pressure. Regulatory scrutiny and competitive dynamics add risk, but the financial strength supports an investment case.",
+        "disclaimer": "This investment report is for informational purposes only and is not personalized financial advice. Always consult a qualified financial advisor before making investment decisions."
+      },
+      "compactData": {
+        "company": "Alphabet Inc.",
+        "exchange": "NasdaqGS",
+        "country": "United States",
+        "isPublic": true,
+        "dataMismatch": false,
+        "price": 284.42,
+        "currency": "USD",
+        "metrics": {
+          "peRatio": 14.852221,
+          "forwardPE": 18.460213,
+          "debtToEquity": 0.22,
+          "marketCap": 3496659648512,
+          "profitMargins": 0.50031,
+          "returnOnEquity": 0.44286,
+          "revenueGrowth": 0.247,
+          "earningsGrowth": -0.262,
+          "currentRatio": 2.786,
+          "totalDebt": 150330998784,
+          "totalCash": 265098002432,
+          "freeCashflow": -1162499968
+        },
+        "fundamentalsSource": "Yahoo Finance",
+        "growthBasis": "latest quarter YoY",
+        "profile": {
+          "sector": "Communication Services",
+          "industry": "Internet Content & Information",
+          "summary": "Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America. It operates through Google Services, Google Cloud, and Other Bets segments. The Google Services segment provides products and services, including ad"
+        },
+        "news": [
+          {
+            "title": "Alphabet Inc.",
+            "url": "https://tavily.com/knowledge/company/0V1Av8gxVPi7",
+            "content": "# Alphabet Inc.\nID: 0V1Av8gxVPi7\nWebsite: www.abc.xyz\nHeadquarters: Mountain View, CA, United States\nLinkedIn: www.linkedin.com/company/alphabet-inc · 259,804 followers\nIndustry: Holding Companies\nCompany type: Public Company\nFounded: 2015\nBusiness m",
+            "date": null
+          },
+          {
+            "title": "Goog",
+            "url": "https://tavily.com/knowledge/company/w1qaopuNCxyz",
+            "content": "# Goog\nID: w1qaopuNCxyz\nLinkedIn: www.linkedin.com/company/goog · 177 followers\nIndustry: Personal Care Product Manufacturing\nCompany type: Privately Held\nFounded: 1974 [...] ## Headcount\n- Now: 258 · +39 yearly (17.8%) · +18 quarterly · +3 monthly\n ",
+            "date": null
+          },
+          {
+            "title": "Alphabet Inc. $GOOGL Stock Purchased by Empirical Finance LLC",
+            "url": "https://www.marketbeat.com/instant-alerts/filing-alphabet-inc-googl-stock-purchased-by-empirical-finance-llc-2026-12-01",
+            "content": "Alphabet (NASDAQ:GOOGL - Get Free Report) last issued its earnings results on Wednesday, October 28th. The information services provider reported $2.12 earnings per share (EPS) for the quarter, missing the consensus estimate of $3.02 by ($0.90). The ",
+            "date": "Tue, 01 Dec 2026 09:00:00 GMT"
+          },
+          {
+            "title": "Alphabet Q2 2026 Earnings Report_Baiduwiki",
+            "url": "https://baike.baidu.com/en/item/Alphabet%20Q2%202026%20Earnings%20Report/5213378",
+            "content": "The report showed that Alphabet Inc.'s consolidated total revenue was $119.8 billion, up 24% year-over-year, or 23% on a constant currency basis; operating profit was $40.8 billion, up 30% year-over-year, with an operating margin of 34%. Within this,",
+            "date": "Fri, 20 Nov 2026 07:00:00 GMT"
+          },
+          {
+            "title": "GOOG Stock: Alphabet Inc Class C – Financials, Dividends & Price",
+            "url": "https://www.fourpercentrule.com/stocks/goog",
+            "content": "## Latest results\n\n- In Q3 FY2026 (ended Sep 30, 2026), revenue was $127.58B, up 24.7% from a year earlier, and net income was $26.47B (-24.3%).\n- For fiscal 2025, revenue was $402.84B (+15.1% year over year; +17.2% a year from FY2020 to FY2025) with",
+            "date": "Tue, 03 Nov 2026 00:00:00 GMT"
+          }
+        ],
+        "toolStatus": {
+          "price": "SUCCESS",
+          "fundamentals": "SUCCESS",
+          "news": "SUCCESS"
+        }
+      },
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 3492418158592,
+      "yahooPrice": 284.075,
+      "reportMarketCap": 3496659648512,
+      "marketCapDiffPct": 0.12,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "ex-ltmns",
+      "input": "LTM.NS",
+      "category": "explicit-ticker",
+      "group": "public",
+      "run": 1,
+      "ms": 30837,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 65,
+      "metricsFilled": 8,
+      "promptTokens": 8878,
+      "completionTokens": 4322,
+      "revisions": 1,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "enoughData": true,
+        "marketType": true,
+        "ticker": true,
+        "marketCapWithin10Pct": true
+      },
+      "yahooMarketCap": 1244931424256,
+      "yahooPrice": 4198.8,
+      "reportMarketCap": 1244931424256,
+      "marketCapDiffPct": 0,
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-cargill",
+      "input": "Cargill",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 6478,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 10,
+      "metricsFilled": 0,
+      "promptTokens": 2700,
+      "completionTokens": 1073,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "pr-koch",
+      "input": "Koch Industries",
+      "category": "private",
+      "group": "private",
+      "run": 1,
+      "ms": 6178,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 10,
+      "metricsFilled": 0,
+      "promptTokens": 2261,
+      "completionTokens": 946,
+      "revisions": 0,
+      "steps": [
+        {
+          "node": "classify",
+          "model": "openai/gpt-oss-120b",
+          "ms": 1175,
+          "promptTokens": 260,
+          "completionTokens": 65
+        },
+        {
+          "node": "fetchFundamentals",
+          "model": null,
+          "ms": 3,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fetchPrice",
+          "model": null,
+          "ms": 1,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fetchNews",
+          "model": null,
+          "ms": 430,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "validate",
+          "model": null,
+          "ms": 1,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "fundamentalsAnalyst",
+          "model": null,
+          "ms": 1,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "newsAnalyst",
+          "model": "openai/gpt-oss-20b",
+          "ms": 929,
+          "promptTokens": 1049,
+          "completionTokens": 483
+        },
+        {
+          "node": "reviewer",
+          "model": null,
+          "ms": 1,
+          "promptTokens": 0,
+          "completionTokens": 0
+        },
+        {
+          "node": "supervisor",
+          "model": "openai/gpt-oss-120b",
+          "ms": 1478,
+          "promptTokens": 952,
+          "completionTokens": 398
+        },
+        {
+          "node": "assemble",
+          "model": null,
+          "ms": 3,
+          "promptTokens": 0,
+          "completionTokens": 0
+        }
+      ],
+      "models": {
+        "classifier": "openai/gpt-oss-120b",
+        "fundamentalsAnalyst": "openai/gpt-oss-20b",
+        "newsAnalyst": "openai/gpt-oss-20b",
+        "reviewer": "openai/gpt-oss-120b",
+        "supervisor": "openai/gpt-oss-120b",
+        "chat": "openai/gpt-oss-20b"
+      },
+      "reviewIssues": [],
+      "reviews": [],
+      "report": {
+        "metadata": {
+          "ticker": "PRIVATE",
+          "companyName": "Koch Industries",
+          "marketType": "PRIVATE",
+          "companySummary": "Koch Industries is a privately held company. No public financial data is available."
+        },
+        "verdict": {
+          "decision": "PASS",
+          "confidenceScore": 10
+        },
+        "financialMetrics": {
+          "price": null,
+          "currency": null,
+          "peRatio": null,
+          "debtToEquity": null,
+          "marketCap": null,
+          "profitMargins": null,
+          "returnOnEquity": null,
+          "revenueGrowth": null,
+          "earningsGrowth": null
+        },
+        "keyCatalysts": [
+          "Antitrust investigation into fertilizer pricing practices",
+          "Potential settlement or regulatory penalties",
+          "Public backlash and consumer boycotts"
+        ],
+        "investmentRisks": [
+          "Litigation costs and potential fines",
+          "Reputational harm affecting subsidiary operations",
+          "Regulatory restrictions on fertilizer distribution"
+        ],
+        "recentNews": [
+          {
+            "headline": "Why dozens of farmers are suing fertilizer companies • Tennessee Lookout",
+            "summary": "Farmers accuse major fertilizer producers, including Koch, of colluding to fix prices, leading to lawsuits and heightened regulatory scrutiny.",
+            "impact": "NEGATIVE",
+            "url": "https://tennesseelookout.com/2026/12/03/why-dozens-of-farmers-are-suing-fertilizer-companies"
+          },
+          {
+            "headline": "Why are dozens of farmers suing fertilizer companies? - MinnPost",
+            "summary": "MinnPost reports lawsuits against five major fertilizer producers, citing Koch among them for alleged price‑fixing activities.",
+            "impact": "NEGATIVE",
+            "url": "https://www.minnpost.com/environment/2026/12/why-are-dozens-of-farmers-suing-fertilizer-companies"
+          },
+          {
+            "headline": "Koch Industries",
+            "summary": "Basic company profile and corporate information for Koch Industries.",
+            "impact": "NEUTRAL",
+            "url": "https://tavily.com/knowledge/company/XQEiWHSkfWXn"
+          }
+        ],
+        "dataQuality": {
+          "priceAvailable": false,
+          "fundamentalsAvailable": false,
+          "newsAvailable": true,
+          "limitations": [
+            "Company is privately held — no public financial data available."
+          ]
+        },
+        "decisionAnalysis": {
+          "valuation": "Cannot be assessed (no verified public financial metrics available).",
+          "financialHealth": "Cannot be assessed (no verified public financial metrics available).",
+          "growth": "Cannot be assessed (no verified public financial metrics available).",
+          "newsSentiment": "Recent reports indicate growing legal scrutiny and potential regulatory pressure on Koch Industries, particularly related to fertilizer pricing allegations. The overall tone is negative, with concerns about litigation and reputational risk.",
+          "risk": "Key risks include potential fines and sanctions from antitrust investigations, reputational damage from fertilizer price‑fixing allegations, and operational disruptions if regulatory actions restrict market activities.",
+          "finalDecisionReason": "PASS due to private status and lack of sufficient public data.",
+          "evidenceUsed": [
+            {
+              "claim": "Koch Industries is facing lawsuits for alleged fertilizer price‑fixing",
+              "evidence": "Farmers accuse major fertilizer producers, including Koch, of colluding to fix prices, leading to lawsuits and heightened regulatory scrutiny.",
+              "source": "Tavily"
+            },
+            {
+              "claim": "Koch is listed among the five largest fertilizer producers targeted by lawsuits",
+              "evidence": "MinnPost reports lawsuits against five major fertilizer producers, citing Koch among them for alleged price‑fixing activities.",
+              "source": "Tavily"
+            }
+          ]
+        },
+        "rationale": "The firm is private, so verified financial metrics are unavailable, preventing a reliable valuation. Recent news highlights legal and regulatory risks that further increase uncertainty. Consequently, an investment recommendation cannot be substantiated.",
+        "disclaimer": "This investment report is for informational purposes only and is not personalized financial advice. Always consult a qualified financial advisor before making investment decisions."
+      },
+      "compactData": {
+        "company": "Koch Industries",
+        "exchange": null,
+        "country": null,
+        "isPublic": false,
+        "dataMismatch": false,
+        "price": null,
+        "currency": null,
+        "metrics": null,
+        "fundamentalsSource": "Yahoo Finance",
+        "growthBasis": "latest quarter YoY",
+        "profile": {
+          "sector": null,
+          "industry": null,
+          "summary": ""
+        },
+        "news": [
+          {
+            "title": "Koch Industries",
+            "url": "https://tavily.com/knowledge/company/XQEiWHSkfWXn",
+            "content": "# Koch Industries\nID: XQEiWHSkfWXn\nWebsite: www.kochmm.com\nLegal name: Koch Industries, Inc\nHeadquarters: 4107 Valley Industrial Blvd S, Shakopee, Minnesota 55379, US\nLinkedIn: www.linkedin.com/company/koch-industries_2 · 4,448 followers\nIndustry: Ma",
+            "date": null
+          },
+          {
+            "title": "Reliance (NYSE:RS) Stock: Insider Stephen Paul Koch Sells 2,847 Shares",
+            "url": "https://www.marketbeat.com/instant-alerts/insider-reliance-nyse-rs-stock-insider-stephen-paul-koch-sells-2847-shares-2026-12-02",
+            "content": "(GME) Expected to Release Earnings on Tuesday By MarketBeat | December 1, 2026 [...] Log in Free Trial\n\nImage 6Search\n\n→ Every Starlink dish pays this stock(From Behind the Markets)(Ad)Image 7: tc pixel\n\n# Reliance (NYSE:RS) Stock: Insider Stephen Pa",
+            "date": "Thu, 03 Dec 2026 00:00:00 GMT"
+          },
+          {
+            "title": "Koch Industries Culture | Comparably",
+            "url": "https://www.comparably.com/companies/koch-industries",
+            "content": "Koch Industries, Inc. is an American multinational corporation based in Wichita, Kansas with subsidiaries in numerous industries. Read More",
+            "date": "Fri, 27 Nov 2026 11:00:00 GMT"
+          },
+          {
+            "title": "Why dozens of farmers are suing fertilizer companies • Tennessee Lookout",
+            "url": "https://tennesseelookout.com/2026/12/03/why-dozens-of-farmers-are-suing-fertilizer-companies",
+            "content": "Farmers accuse fertilizer producers of coordinating price increases rather than competing with one another. For example, in July 2023, Koch announced ammonia prices of $465 to $470 per ton at terminals in Illinois, Ohio and Indiana. The following day",
+            "date": "Thu, 03 Dec 2026 10:55:32 GMT"
+          },
+          {
+            "title": "Why are dozens of farmers suing fertilizer companies? - MinnPost",
+            "url": "https://www.minnpost.com/environment/2026/12/why-are-dozens-of-farmers-suing-fertilizer-companies",
+            "content": "Farmers across the country filed dozens of civil lawsuits since early March, accusing five of the world’s largest fertilizer producers — Nutrien, CF Industries, Mosaic, Yara and Koch — of colluding to “fix, raise, and maintain fertilizer prices at su",
+            "date": "Thu, 03 Dec 2026 18:00:00 GMT"
+          }
+        ],
+        "toolStatus": {
+          "price": "SKIPPED",
+          "fundamentals": "SKIPPED",
+          "news": "SUCCESS"
+        }
+      },
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "marketPrivate": true,
+        "tickerPrivate": true,
+        "decisionPass": true,
+        "confidence5to20": true,
+        "metricsNull": true
+      },
+      "pass": true,
+      "failed": []
+    },
+    {
+      "id": "fk-xyz",
+      "input": "Xyzabc Holdings",
+      "category": "fake",
+      "group": "fake",
+      "run": 1,
+      "ms": 13366,
+      "ok": true,
+      "error": null,
+      "decision": "PASS",
+      "confidence": 15,
+      "metricsFilled": 0,
+      "promptTokens": 3686,
+      "completionTokens": 931,
+      "revisions": 0,
+      "checks": {
+        "ran": true,
+        "schema": true,
+        "decisionPass": true
+      },
+      "pass": true,
+      "failed": []
+    }
+  ]
+}

@@ -88,16 +88,24 @@ async function resolveCompany(input) {
         queries.push(`${q}.NS`);
     }
 
-    const results = await Promise.all(queries.map(searchYahoo));
-    const allQuotes = results.flat();
-
-    const bySymbol = new Map();
-    for (const item of allQuotes) {
-        if (item?.symbol && !bySymbol.has(item.symbol)) {
-            bySymbol.set(item.symbol, item);
+    const fetchAllVariants = async () => {
+        const results = await Promise.all(queries.map(searchYahoo));
+        const allQuotes = results.flat();
+        const bySymbol = new Map();
+        for (const item of allQuotes) {
+            if (item?.symbol && !bySymbol.has(item.symbol)) {
+                bySymbol.set(item.symbol, item);
+            }
         }
+        return [...bySymbol.values()];
+    };
+
+    let mergedQuotes = await fetchAllVariants();
+    if (mergedQuotes.length === 0) {
+        console.log(`[resolveCompany] No quotes returned for "${q}"; waiting 2s and retrying once...`);
+        await new Promise((r) => setTimeout(r, 2000));
+        mergedQuotes = await fetchAllVariants();
     }
-    const mergedQuotes = [...bySymbol.values()];
 
     const response = decide(q, mergedQuotes);
 
@@ -116,4 +124,4 @@ async function resolveCompany(input) {
     return response;
 }
 
-export { resolveCompany };
+export { resolveCompany, searchYahoo };

@@ -39,7 +39,7 @@ function computeModeStats(data) {
     const rows = data.pipelineRows || [];
     const okRows = rows.filter((r) => r.ok);
     const passedRows = rows.filter((r) => r.pass);
-    const publicMetrics = okRows.filter((r) => r.category !== "private" && typeof r.metricsFilled === "number");
+    const publicMetrics = okRows.filter((r) => r.group === "public" && typeof r.metricsFilled === "number");
     const latRows = okRows.filter((r) => typeof r.ms === "number");
     const promptRows = rows.filter((r) => typeof r.promptTokens === "number");
     const compRows = rows.filter((r) => typeof r.completionTokens === "number");
@@ -176,6 +176,67 @@ async function main() {
     lines.push(`| Avg abs market-cap diff vs Yahoo | ${wfStats.avgAbsMcapDiff} | ${maStats.avgAbsMcapDiff} |`);
 
     lines.push("");
+    lines.push("## Per-Model Token Totals");
+    lines.push("");
+    lines.push("| Mode | Model | Prompt Tokens | Completion Tokens | Total Tokens |");
+    lines.push("|---|---|---|---|---|");
+
+    const NODE_TO_ROLE = {
+        classify: "classifier",
+        fundamentalsAnalyst: "fundamentalsAnalyst",
+        newsAnalyst: "newsAnalyst",
+        reviewer: "reviewer",
+        supervisor: "supervisor",
+    };
+
+    const collectModelTokens = (data, modeLabel) => {
+        const byModel = new Map();
+        const add = (modelName, p, c) => {
+            const key = modelName || "unknown";
+            const cur = byModel.get(key) || { prompt: 0, completion: 0 };
+            cur.prompt += p || 0;
+            cur.completion += c || 0;
+            byModel.set(key, cur);
+        };
+        for (const r of data.pipelineRows || []) {
+            if (Array.isArray(r.steps) && r.steps.length > 0) {
+                let attributedPrompt = 0;
+                let attributedComp = 0;
+                for (const s of r.steps) {
+                    const p = s.promptTokens || 0;
+                    const c = s.completionTokens || 0;
+                    if (p === 0 && c === 0) continue;
+                    const role = NODE_TO_ROLE[s.node];
+                    const model =
+                        s.model ||
+                        (role ? (r.models?.[role] || data.meta?.models?.[role]) : null) ||
+                        data.meta?.model ||
+                        "unknown";
+                    add(model, p, c);
+                    attributedPrompt += p;
+                    attributedComp += c;
+                }
+                const remP = (r.promptTokens || 0) - attributedPrompt;
+                const remC = (r.completionTokens || 0) - attributedComp;
+                if (remP > 0 || remC > 0) add(data.meta?.model || "unattributed", remP, remC);
+            } else if ((r.promptTokens || 0) > 0 || (r.completionTokens || 0) > 0) {
+                const fallback = modeLabel === "workflow"
+                    ? (data.meta?.model || "unknown")
+                    : "unattributed (prior run without step trace)";
+                add(fallback, r.promptTokens || 0, r.completionTokens || 0);
+            }
+        }
+        return [...byModel.entries()].sort((a, b) => (b[1].prompt + b[1].completion) - (a[1].prompt + a[1].completion));
+    };
+
+    for (const [model, t] of collectModelTokens(wf, "workflow")) {
+        lines.push(`| workflow | ${model} | ${t.prompt} | ${t.completion} | ${t.prompt + t.completion} |`);
+    }
+    for (const [model, t] of collectModelTokens(ma, "multiagent")) {
+        lines.push(`| multiagent | ${model} | ${t.prompt} | ${t.completion} | ${t.prompt + t.completion} |`);
+    }
+
+    lines.push("");
     lines.push("## Verdict Differences");
     lines.push("");
     lines.push(`- Companies with differing verdicts: **${differingCompanies.length}** (out of ${comparableCount} comparable companies)`);
@@ -183,6 +244,41 @@ async function main() {
         for (const item of differingCompanies) {
             lines.push(`  - ${item}`);
         }
+    }
+
+    lines.push("");
+    lines.push("## Multi-Agent Reviewer Issues");
+    lines.push("");
+    for (const m of ma.pipelineRows || []) {
+        lines.push(`### ${m.input} (revisions: ${m.revisions ?? "n/a"})`);
+        if (Array.isArray(m.reviews) && m.reviews.length > 0) {
+            for (const rev of m.reviews) {
+                const tag = rev.triggeredRevision
+                    ? `TRIGGERED REVISION -> ${rev.revisionTarget}`
+                    : rev.approved
+                        ? "approved"
+                        : "not approved";
+                lines.push(`- **Round ${rev.round}** (${tag})`);
+                if (Array.isArray(rev.issues) && rev.issues.length > 0) {
+                    for (const iss of rev.issues) {
+                        lines.push(`  - [${iss.severity}] **${iss.claim}** — ${iss.why}`);
+                    }
+                } else {
+                    lines.push("  - No issues.");
+                }
+            }
+        } else if (Array.isArray(m.reviewIssues)) {
+            if (m.reviewIssues.length > 0) {
+                for (const iss of m.reviewIssues) {
+                    lines.push(`- [${iss.severity}] **${iss.claim}** — ${iss.why}`);
+                }
+            } else {
+                lines.push("- No issues.");
+            }
+        } else {
+            lines.push("- n/a (reviewer issues not recorded in prior run)");
+        }
+        lines.push("");
     }
 
     const md = lines.join("\n") + "\n";

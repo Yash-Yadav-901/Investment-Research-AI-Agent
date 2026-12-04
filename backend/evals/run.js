@@ -266,8 +266,41 @@ async function main() {
     await fs.mkdir(outDir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const base = DRY ? `${MODE}-dry-run` : `${MODE}-latest`;
-    await fs.writeFile(path.join(outDir, `${base}.md`), md);
-    await fs.writeFile(path.join(outDir, `${base}.json`), JSON.stringify({ meta, summary, resolveRows, pipelineRows }, null, 2));
+    const latestJsonPath = path.join(outDir, `${base}.json`);
+    const latestMdPath = path.join(outDir, `${base}.md`);
+
+    let finalLatest = { meta, summary, resolveRows, pipelineRows };
+    let finalMd = md;
+
+    // When running --only against an existing *-latest.json, merge matching rows by id
+    // instead of wiping out the rest of the dataset.
+    if (ONLY && !DRY) {
+        try {
+            const existingRaw = await fs.readFile(latestJsonPath, "utf8");
+            const existing = JSON.parse(existingRaw);
+            const mergeById = (prev = [], next = []) => {
+                const nextMap = new Map(next.map((r) => [`${r.id}::${r.run ?? 1}`, r]));
+                const updated = prev.map((r) => nextMap.get(`${r.id}::${r.run ?? 1}`) ?? r);
+                const existingKeys = new Set(prev.map((r) => `${r.id}::${r.run ?? 1}`));
+                for (const r of next) {
+                    if (!existingKeys.has(`${r.id}::${r.run ?? 1}`)) updated.push(r);
+                }
+                return updated;
+            };
+            const mergedResolve = mergeById(existing.resolveRows, resolveRows);
+            const mergedPipeline = mergeById(existing.pipelineRows, pipelineRows);
+            const mergedMeta = { ...(existing.meta || {}), ...meta };
+            const mergedSummary = summarize(mergedResolve, mergedPipeline);
+            finalLatest = { meta: mergedMeta, summary: mergedSummary, resolveRows: mergedResolve, pipelineRows: mergedPipeline };
+            finalMd = toMarkdown(mergedSummary, mergedMeta, mergedResolve, mergedPipeline);
+            console.log(`\nMerged --only "${ONLY}" results into existing ${base}.json`);
+        } catch {
+            // No prior latest file; write the filtered results directly
+        }
+    }
+
+    await fs.writeFile(latestMdPath, finalMd);
+    await fs.writeFile(latestJsonPath, JSON.stringify(finalLatest, null, 2));
     if (!DRY) {
         await fs.writeFile(path.join(outDir, `${MODE}-run-${stamp}.md`), md);
         await fs.writeFile(path.join(outDir, `${MODE}-run-${stamp}.json`), JSON.stringify({ meta, summary, resolveRows, pipelineRows }, null, 2));

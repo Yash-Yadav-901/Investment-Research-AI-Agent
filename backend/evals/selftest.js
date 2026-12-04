@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import { CASES } from "./dataset.js";
 import { scoreResolve, scorePipeline, summarize, toMarkdown } from "./evalCore.js";
+import { checkPrivateNewsSuggestsPublic } from "../src/services/privateGuardrail.js";
 
 let n = 0;
-const t = (name, fn) => { fn(); n++; console.log("ok  ", name); };
+const t = (name, fn) => { const r = fn(); if (r && typeof r.then === "function") throw new Error("Use tAsync"); n++; console.log("ok  ", name); };
+const tAsync = async (name, fn) => { await fn(); n++; console.log("ok  ", name); };
 
 t("dataset: ids unique, statuses valid", () => {
     const ids = new Set(CASES.map((c) => c.id));
@@ -111,6 +113,68 @@ t("summary: numbers add up and markdown renders", () => {
     const md = toMarkdown(s, { date: "2026-11-27", model: "m" }, rrows, prow);
     assert.ok(md.includes("Cases passed | 2 / 3 (66.7%)"));
     assert.ok(md.includes('Resolver: "Wipro" expected SINGLE, got NO_MATCH'));
+});
+
+await tAsync("private guardrail: Physics Wallah news with (NSE:PWL) + matching Yahoo name triggers", async () => {
+    const mockYahoo = async (sym) => (
+        sym === "PWL.NS"
+            ? [{ symbol: "PWL.NS", longname: "Physicswallah Limited" }]
+            : []
+    );
+    const triggers = await checkPrivateNewsSuggestsPublic(
+        "Physics Wallah",
+        [{ title: "Physicswallah Ltd (NSE:PWL) reports quarterly growth", content: "Shares gained." }],
+        mockYahoo
+    );
+    assert.equal(triggers, true);
+});
+
+await tAsync("private guardrail: Koch news mentioning another company's NYSE ticker does NOT trigger", async () => {
+    let called = false;
+    const mockYahoo = async () => {
+        called = true;
+        return [{ symbol: "IP", longname: "International Paper Company" }];
+    };
+    // Distance > 25 chars -> rejected at step (a) without calling Yahoo
+    const farMention = await checkPrivateNewsSuggestsPublic(
+        "Koch Industries",
+        [{ title: "Koch Industries competes with pulp giant International Paper (NYSE: IP)", content: "Industry update." }],
+        mockYahoo
+    );
+    assert.equal(farMention, false);
+    assert.equal(called, false);
+
+    // Within 25 chars -> candidate checked on Yahoo, rejected at step (b) because Yahoo name does not share "koch"
+    const closeOtherMention = await checkPrivateNewsSuggestsPublic(
+        "Koch Industries",
+        [{ title: "Koch rival (NYSE: IP) posts earnings", content: "Report." }],
+        mockYahoo
+    );
+    assert.equal(closeOtherMention, false);
+    assert.equal(called, true);
+});
+
+await tAsync("private guardrail: Cargill news mentioning (NYSE: ADM) does NOT trigger", async () => {
+    let called = false;
+    const mockYahoo = async (sym) => {
+        called = true;
+        return sym === "ADM" ? [{ symbol: "ADM", longname: "Archer-Daniels-Midland Company" }] : [];
+    };
+    const farAdm = await checkPrivateNewsSuggestsPublic(
+        "Cargill",
+        [{ title: "Cargill and Archer-Daniels-Midland (NYSE: ADM) navigate grain slump", content: "Agribusiness report." }],
+        mockYahoo
+    );
+    assert.equal(farAdm, false);
+    assert.equal(called, false);
+
+    const closeAdm = await checkPrivateNewsSuggestsPublic(
+        "Cargill",
+        [{ title: "Cargill vs peer (NYSE: ADM) market share", content: "Grain traders." }],
+        mockYahoo
+    );
+    assert.equal(closeAdm, false);
+    assert.equal(called, true);
 });
 
 console.log(`\n${n} checks passed`);

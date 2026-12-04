@@ -1,5 +1,5 @@
 export const MODELS = {
-    classifier: process.env.GROQ_MODEL_CLASSIFIER || "openai/gpt-oss-20b",
+    classifier: process.env.GROQ_MODEL_CLASSIFIER || "openai/gpt-oss-120b",
     fundamentalsAnalyst: process.env.GROQ_MODEL_FUNDAMENTALS || "openai/gpt-oss-20b",
     newsAnalyst: process.env.GROQ_MODEL_NEWS || "openai/gpt-oss-20b",
     reviewer: process.env.GROQ_MODEL_REVIEWER || "openai/gpt-oss-120b",
