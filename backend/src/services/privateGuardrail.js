@@ -22,12 +22,12 @@ export function getFirstSignificantWord(name) {
 
 function getCompanyMatchTerms(cleanName) {
     const words = extractSignificantWords(cleanName);
-    if (words.length === 0) return { firstWord: null, joinedWords: null, terms: [] };
+    if (words.length === 0) return { words: [], joinedWords: null, joinedAll: null, terms: [] };
     const firstWord = words[0];
     const joinedWords = words.length >= 2 ? words.slice(0, 2).join("") : null;
     const joinedAll = words.length >= 3 ? words.join("") : null;
     const terms = [...new Set([firstWord, joinedWords, joinedAll].filter(Boolean))];
-    return { firstWord, joinedWords, terms };
+    return { words, joinedWords, joinedAll, terms };
 }
 
 function escapeRegex(str) {
@@ -79,8 +79,8 @@ export async function verifyPublicListingFromNews(
     verifyTicker,
     timeoutMs = 5000
 ) {
-    const { firstWord, joinedWords } = getCompanyMatchTerms(cleanName);
-    if (!firstWord || !Array.isArray(newsResults) || newsResults.length === 0) return null;
+    const { words: companyWords, joinedWords, joinedAll } = getCompanyMatchTerms(cleanName);
+    if (companyWords.length === 0 || !Array.isArray(newsResults) || newsResults.length === 0) return null;
     if (typeof verifyTicker !== "function") return null;
 
     const candidates = findPublicListingCandidates(cleanName, newsResults);
@@ -114,12 +114,15 @@ export async function verifyPublicListingFromNews(
         const yahooWords = extractSignificantWords(yahooName);
         if (yahooWords.length === 0) continue;
 
-        // Whole-word match OR joined multi-word company name match (no arbitrary prefix matching)
+        // Yahoo name must contain ALL significant words of the company name (whole words), OR the joined form
+        const yahooWordSet = new Set(yahooWords);
+        const hasAllWords = companyWords.every((w) => yahooWordSet.has(w));
         const yahooJoined = yahooWords.length >= 2 ? yahooWords.slice(0, 2).join("") : null;
-        const matches =
-            yahooWords.includes(firstWord) ||
-            (joinedWords !== null && yahooWords.includes(joinedWords)) ||
-            yahooJoined === firstWord;
+        const hasJoinedForm =
+            (joinedWords !== null && yahooWordSet.has(joinedWords)) ||
+            (joinedAll !== null && yahooWordSet.has(joinedAll)) ||
+            (companyWords.length === 1 && yahooJoined === companyWords[0]);
+        const matches = hasAllWords || hasJoinedForm;
 
         if (matches) {
             return {

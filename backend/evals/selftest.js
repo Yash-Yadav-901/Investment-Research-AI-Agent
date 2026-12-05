@@ -212,4 +212,31 @@ await tAsync("private guardrail: Cargill news mentioning (NYSE: ADM) does NOT tr
     assert.equal(called, true);
 });
 
+await tAsync("private guardrail: Tata Sons + Tata Motors (NSE: TATAMOTORS) does NOT trigger (group company)", async () => {
+    let called = false;
+    const mockYahoo = async (sym) => {
+        called = true;
+        return sym === "TATAMOTORS.NS" ? [{ symbol: "TATAMOTORS.NS", longname: "Tata Motors Limited" }] : [];
+    };
+    const triggers = await checkPrivateNewsSuggestsPublic(
+        "Tata Sons",
+        [{ title: "Tata Sons stake in Tata Motors (NSE: TATAMOTORS)", content: "" }],
+        mockYahoo
+    );
+    assert.equal(triggers, false);
+    assert.equal(called, true);
+});
+
+await tAsync("private guardrail: Koch Industries + Koch Industries Inc sanity check triggers", async () => {
+    const mockYahoo = async (sym) => (
+        sym === "KOCH" ? [{ symbol: "KOCH", longname: "Koch Industries Inc" }] : []
+    );
+    const verified = await verifyPublicListingFromNews(
+        "Koch Industries",
+        [{ title: "Koch Industries (NYSE: KOCH) shares debut", content: "" }],
+        mockYahoo
+    );
+    assert.deepEqual(verified, { ticker: "KOCH", yahooName: "Koch Industries Inc" });
+});
+
 console.log(`\n${n} checks passed`);
