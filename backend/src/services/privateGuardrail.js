@@ -6,16 +6,28 @@ const STOP_WORDS = new Set([
     "co", "plc", "the", "and", "of", "group", "holdings", "services", "technologies",
 ]);
 
+function extractSignificantWords(name) {
+    return String(name || "")
+        .toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter((w) => w.length > 1 && !STOP_WORDS.has(w));
+}
+
 export function getFirstSignificantWord(name) {
-    return (
-        String(name || "")
-            .toLowerCase()
-            .replace(/&/g, " and ")
-            .replace(/[^a-z0-9]+/g, " ")
-            .trim()
-            .split(/\s+/)
-            .find((w) => w.length > 1 && !STOP_WORDS.has(w)) || null
-    );
+    return extractSignificantWords(name)[0] || null;
+}
+
+function getCompanyMatchTerms(cleanName) {
+    const words = extractSignificantWords(cleanName);
+    if (words.length === 0) return { firstWord: null, joinedWords: null, terms: [] };
+    const firstWord = words[0];
+    const joinedWords = words.length >= 2 ? words.slice(0, 2).join("") : null;
+    const joinedAll = words.length >= 3 ? words.join("") : null;
+    const terms = [...new Set([firstWord, joinedWords, joinedAll].filter(Boolean))];
+    return { firstWord, joinedWords, terms };
 }
 
 function escapeRegex(str) {
@@ -23,12 +35,13 @@ function escapeRegex(str) {
 }
 
 export function findPublicListingCandidates(cleanName, newsResults) {
-    const firstWord = getFirstSignificantWord(cleanName);
-    if (!firstWord || !Array.isArray(newsResults) || newsResults.length === 0) return [];
+    const { terms } = getCompanyMatchTerms(cleanName);
+    if (terms.length === 0 || !Array.isArray(newsResults) || newsResults.length === 0) return [];
 
-    // Candidate only if company's first significant word is followed within 25 chars by (NSE|BSE|NASDAQ|NYSE):TICKER
+    // Strict whole-word or joined-company-words boundary match followed within 25 chars by (NSE|BSE|NASDAQ|NYSE):TICKER
+    const termsPattern = terms.map(escapeRegex).join("|");
     const candidateRegex = new RegExp(
-        `\\b${escapeRegex(firstWord)}[^\\r\\n]{0,25}?\\b(NSE|BSE|NASDAQ|NYSE)\\s*:\\s*([A-Za-z0-9.&-]{1,15})`,
+        `\\b(?:${termsPattern})\\b[^\\r\\n]{0,25}?\\b(NSE|BSE|NASDAQ|NYSE)\\s*:\\s*([A-Za-z0-9.&-]{1,15})`,
         "gi"
     );
 
@@ -60,20 +73,34 @@ export function findPublicListingCandidates(cleanName, newsResults) {
     return candidates;
 }
 
-export async function checkPrivateNewsSuggestsPublic(cleanName, newsResults, verifyTicker) {
-    const firstWord = getFirstSignificantWord(cleanName);
-    if (!firstWord || !Array.isArray(newsResults) || newsResults.length === 0) return false;
-    if (typeof verifyTicker !== "function") return false;
+export async function verifyPublicListingFromNews(
+    cleanName,
+    newsResults,
+    verifyTicker,
+    timeoutMs = 5000
+) {
+    const { firstWord, joinedWords } = getCompanyMatchTerms(cleanName);
+    if (!firstWord || !Array.isArray(newsResults) || newsResults.length === 0) return null;
+    if (typeof verifyTicker !== "function") return null;
 
     const candidates = findPublicListingCandidates(cleanName, newsResults);
-    if (candidates.length === 0) return false;
+    if (candidates.length === 0) return null;
 
     for (const cand of candidates) {
         let quotes = [];
+        let timer;
         try {
-            quotes = await verifyTicker(cand.yahooSymbol);
+            const timeoutPromise = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error("Yahoo verification timed out")), timeoutMs);
+            });
+            quotes = await Promise.race([
+                Promise.resolve().then(() => verifyTicker(cand.yahooSymbol)),
+                timeoutPromise,
+            ]);
         } catch {
             quotes = [];
+        } finally {
+            clearTimeout(timer);
         }
         if (!Array.isArray(quotes) || quotes.length === 0) continue;
 
@@ -84,21 +111,32 @@ export async function checkPrivateNewsSuggestsPublic(cleanName, newsResults, ver
         if (!matchQuote) continue;
 
         const yahooName = matchQuote.longname || matchQuote.shortname || matchQuote.name || "";
-        const yahooWords = String(yahooName)
-            .toLowerCase()
-            .replace(/&/g, " and ")
-            .replace(/[^a-z0-9]+/g, " ")
-            .trim()
-            .split(/\s+/)
-            .filter((w) => w.length > 1 && !STOP_WORDS.has(w));
+        const yahooWords = extractSignificantWords(yahooName);
+        if (yahooWords.length === 0) continue;
 
-        const sharesFirst = yahooWords.some(
-            (w) =>
-                w === firstWord ||
-                (firstWord.length >= 5 && w.startsWith(firstWord)) ||
-                (w.length >= 5 && firstWord.startsWith(w))
-        );
-        if (sharesFirst) return true;
+        // Whole-word match OR joined multi-word company name match (no arbitrary prefix matching)
+        const yahooJoined = yahooWords.length >= 2 ? yahooWords.slice(0, 2).join("") : null;
+        const matches =
+            yahooWords.includes(firstWord) ||
+            (joinedWords !== null && yahooWords.includes(joinedWords)) ||
+            yahooJoined === firstWord;
+
+        if (matches) {
+            return {
+                ticker: String(matchQuote.symbol || cand.yahooSymbol).toUpperCase(),
+                yahooName,
+            };
+        }
     }
-    return false;
+    return null;
+}
+
+export async function checkPrivateNewsSuggestsPublic(
+    cleanName,
+    newsResults,
+    verifyTicker,
+    timeoutMs = 5000
+) {
+    const match = await verifyPublicListingFromNews(cleanName, newsResults, verifyTicker, timeoutMs);
+    return Boolean(match);
 }

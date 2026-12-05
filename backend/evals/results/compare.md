@@ -1,24 +1,25 @@
 # Workflow vs Multi-Agent Comparison
 
-- Workflow run date: 2026-12-04 | model: openai/gpt-oss-120b
-- Multi-Agent run date: 2026-12-04 | models: classifier=openai/gpt-oss-120b, fundamentalsAnalyst=openai/gpt-oss-20b, newsAnalyst=openai/gpt-oss-20b, reviewer=openai/gpt-oss-120b, supervisor=openai/gpt-oss-120b, chat=openai/gpt-oss-20b
+Rows come from 5 different runs (2 workflow, 3 multiagent).
+- Workflow latest update: 2026-12-04 | model: openai/gpt-oss-120b
+- Multi-Agent latest update: 2026-12-04 | models: classifier=openai/gpt-oss-120b, fundamentalsAnalyst=openai/gpt-oss-20b, newsAnalyst=openai/gpt-oss-20b, reviewer=openai/gpt-oss-120b, supervisor=openai/gpt-oss-120b, chat=openai/gpt-oss-20b
 
 ## Per-Company Side-by-Side Comparison (WF / MA)
 
-| Company | Category | Workflow Decision (Conf) | Multi-Agent Decision (Conf) | Metrics Filled | Latency (s) | Prompt Tokens | Completion Tokens | Revisions | Market-Cap Diff vs Yahoo | Verdict Differs |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Tata Consultancy Services | india-single | INVEST (85%) | INVEST (78%) | 8/8 / 8/8 | 14.3 / 23.9 | 1898 / 5038 | 1032 / 2445 | 0 / 0 | 0% / 0% | No |
-| Infosys | india-single | PASS (68%) | INVEST (65%) | 8/8 / 8/8 | 6.6 / 14.1 | 1842 / 5264 | 1202 / 2798 | 0 / 0 | 0% / 0% | YES (PASS vs INVEST) |
-| HDFC Bank | india-single | INVEST (70%) | PASS (60%) | 7/8 / 7/8 | 11.7 / 11.8 | 1867 / 5308 | 1067 / 2561 | 0 / 0 | 0% / 0% | YES (INVEST vs PASS) |
-| Reliance Industries | india-single | INVEST (78%) | INVEST (70%) | 8/8 / 8/8 | 7.3 / 36.4 | 1860 / 8354 | 1072 / 5053 | 0 / 1 | 0% / 0% | No |
-| Apple | global-single | INVEST (70%) | INVEST (75%) | 8/8 / 8/8 | 7.6 / 31.2 | 1742 / 7559 | 952 / 4031 | 0 / 1 | 0% / 0% | No |
-| Microsoft | global-single | INVEST (70%) | INVEST (75%) | 8/8 / 8/8 | 11.8 / 9.8 | 1796 / 4878 | 1262 / 2282 | 0 / 0 | +0.04% / +0.01% | No |
-| NVIDIA | global-single | INVEST (70%) | PASS (65%) | 8/8 / 8/8 | 9.3 / 37.8 | 1954 / 8423 | 1037 / 4412 | 0 / 1 | +0.03% / +0.03% | YES (INVEST vs PASS) |
-| Google | brand-name | PASS (70%) | INVEST (70%) | 8/8 / 8/8 | 11.8 / 41.0 | 2178 / 8216 | 1432 / 4242 | 0 / 1 | +0.01% / +0.12% | YES (PASS vs INVEST) |
-| LTM.NS | explicit-ticker | PASS (65%) | PASS (65%) | 8/8 / 8/8 | 7.7 / 30.8 | 1949 / 8878 | 1066 / 4322 | 0 / 1 | 0% / 0% | No |
-| Cargill | private | PASS (12%) | PASS (10%) | 0/8 / 0/8 | 4.7 / 6.5 | 2122 / 2700 | 500 / 1073 | 0 / 0 | n/a / n/a | No |
-| Koch Industries | private | PASS (10%) | PASS (10%) | 0/8 / 0/8 | 7.6 / 6.2 | 1911 / 2261 | 848 / 946 | 0 / 0 | n/a / n/a | No |
-| Xyzabc Holdings | fake | PASS (10%) | PASS (15%) | 0/8 / 0/8 | 12.6 / 13.4 | 1813 / 3686 | 375 / 931 | 0 / 0 | n/a / n/a | No |
+| Company | Category | Run Date | Workflow Decision (Conf) | Multi-Agent Decision (Conf) | Metrics Filled | Latency (s) | Prompt Tokens | Completion Tokens | Revisions | Market-Cap Diff vs Yahoo | Verdict Differs |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tata Consultancy Services | india-single | 2026-12-03 / 2026-12-03 | INVEST (85%) | INVEST (78%) | 8/8 / 8/8 | 14.3 / 23.9 | 1898 / 5038 | 1032 / 2445 | 0 / 0 | 0% / 0% | No |
+| Infosys | india-single | 2026-12-03 / 2026-12-03 | PASS (68%) | INVEST (65%) | 8/8 / 8/8 | 6.6 / 14.1 | 1842 / 5264 | 1202 / 2798 | 0 / 0 | 0% / 0% | YES (PASS vs INVEST) |
+| HDFC Bank | india-single | 2026-12-03 / 2026-12-03 | INVEST (70%) | PASS (60%) | 7/8 / 7/8 | 11.7 / 11.8 | 1867 / 5308 | 1067 / 2561 | 0 / 0 | 0% / 0% | YES (INVEST vs PASS) |
+| Reliance Industries | india-single | 2026-12-03 / 2026-12-03 | INVEST (78%) | INVEST (70%) | 8/8 / 8/8 | 7.3 / 36.4 | 1860 / 8354 | 1072 / 5053 | 0 / 1 | 0% / 0% | No |
+| Apple | global-single | 2026-12-03 / 2026-12-03 | INVEST (70%) | INVEST (75%) | 8/8 / 8/8 | 7.6 / 31.2 | 1742 / 7559 | 952 / 4031 | 0 / 1 | 0% / 0% | No |
+| Microsoft | global-single | 2026-12-03 / 2026-12-03 | INVEST (70%) | INVEST (75%) | 8/8 / 8/8 | 11.8 / 9.8 | 1796 / 4878 | 1262 / 2282 | 0 / 0 | +0.04% / +0.01% | No |
+| NVIDIA | global-single | 2026-12-03 / 2026-12-03 | INVEST (70%) | PASS (65%) | 8/8 / 8/8 | 9.3 / 37.8 | 1954 / 8423 | 1037 / 4412 | 0 / 1 | +0.03% / +0.03% | YES (INVEST vs PASS) |
+| Google | brand-name | 2026-12-03 / 2026-12-04 | PASS (70%) | INVEST (70%) | 8/8 / 8/8 | 11.8 / 41.0 | 2178 / 8216 | 1432 / 4242 | 0 / 1 | +0.01% / +0.12% | YES (PASS vs INVEST) |
+| LTM.NS | explicit-ticker | 2026-12-03 / 2026-12-03 | PASS (65%) | PASS (65%) | 8/8 / 8/8 | 7.7 / 30.8 | 1949 / 8878 | 1066 / 4322 | 0 / 1 | 0% / 0% | No |
+| Cargill | private | 2026-12-03 / 2026-12-03 | PASS (12%) | PASS (10%) | 0/8 / 0/8 | 4.7 / 6.5 | 2122 / 2700 | 500 / 1073 | 0 / 0 | n/a / n/a | No |
+| Koch Industries | private | 2026-12-04 / 2026-12-04 | PASS (10%) | PASS (10%) | 0/8 / 0/8 | 7.6 / 6.2 | 1911 / 2261 | 848 / 946 | 0 / 0 | n/a / n/a | No |
+| Xyzabc Holdings | fake | 2026-12-03 / 2026-12-03 | PASS (10%) | PASS (15%) | 0/8 / 0/8 | 12.6 / 13.4 | 1813 / 3686 | 375 / 931 | 0 / 0 | n/a / n/a | No |
 
 ## Totals and Averages
 

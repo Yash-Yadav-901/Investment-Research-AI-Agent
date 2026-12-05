@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { CASES } from "./dataset.js";
 import { scoreResolve, scorePipeline, summarize, toMarkdown } from "./evalCore.js";
-import { checkPrivateNewsSuggestsPublic } from "../src/services/privateGuardrail.js";
+import { checkPrivateNewsSuggestsPublic, verifyPublicListingFromNews } from "../src/services/privateGuardrail.js";
 
 let n = 0;
 const t = (name, fn) => { const r = fn(); if (r && typeof r.then === "function") throw new Error("Use tAsync"); n++; console.log("ok  ", name); };
@@ -121,12 +121,47 @@ await tAsync("private guardrail: Physics Wallah news with (NSE:PWL) + matching Y
             ? [{ symbol: "PWL.NS", longname: "Physicswallah Limited" }]
             : []
     );
+    const news = [{ title: "Physicswallah Ltd (NSE:PWL) reports quarterly growth", content: "Shares gained." }];
+    const triggers = await checkPrivateNewsSuggestsPublic("Physics Wallah", news, mockYahoo);
+    assert.equal(triggers, true);
+    const verified = await verifyPublicListingFromNews("Physics Wallah", news, mockYahoo);
+    assert.deepEqual(verified, { ticker: "PWL.NS", yahooName: "Physicswallah Limited" });
+});
+
+await tAsync("private guardrail: Apple with Applied Materials (NASDAQ: AMAT) does NOT trigger (no prefix match)", async () => {
+    let called = false;
+    const mockYahoo = async () => {
+        called = true;
+        return [{ symbol: "AMAT", longname: "Applied Materials, Inc." }];
+    };
     const triggers = await checkPrivateNewsSuggestsPublic(
-        "Physics Wallah",
-        [{ title: "Physicswallah Ltd (NSE:PWL) reports quarterly growth", content: "Shares gained." }],
+        "Apple",
+        [{ title: "Applied Materials (NASDAQ: AMAT) supplier update", content: "Semiconductor equipment." }],
         mockYahoo
     );
-    assert.equal(triggers, true);
+    assert.equal(triggers, false);
+    assert.equal(called, false);
+});
+
+await tAsync("private guardrail: Yahoo verification error or timeout does NOT trigger (stays PRIVATE)", async () => {
+    const failingYahoo = async () => {
+        throw new Error("Yahoo network failure");
+    };
+    const errRes = await verifyPublicListingFromNews(
+        "Physics Wallah",
+        [{ title: "Physicswallah Ltd (NSE:PWL)", content: "" }],
+        failingYahoo
+    );
+    assert.equal(errRes, null);
+
+    const slowYahoo = () => new Promise((resolve) => setTimeout(() => resolve([{ symbol: "PWL.NS", longname: "Physicswallah Limited" }]), 100));
+    const timedOutRes = await verifyPublicListingFromNews(
+        "Physics Wallah",
+        [{ title: "Physicswallah Ltd (NSE:PWL)", content: "" }],
+        slowYahoo,
+        15
+    );
+    assert.equal(timedOutRes, null);
 });
 
 await tAsync("private guardrail: Koch news mentioning another company's NYSE ticker does NOT trigger", async () => {

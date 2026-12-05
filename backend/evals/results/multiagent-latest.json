@@ -891,7 +891,9 @@
       "reportMarketCap": 9045218951168,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "in-infosys",
@@ -921,7 +923,9 @@
       "reportMarketCap": 4665550307328,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "in-hdfcbank",
@@ -951,7 +955,9 @@
       "reportMarketCap": 13304883838976,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "in-reliance",
@@ -981,7 +987,9 @@
       "reportMarketCap": 18075321630720,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "gl-apple",
@@ -1011,7 +1019,9 @@
       "reportMarketCap": 5017453985792,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "gl-msft",
@@ -1041,7 +1051,9 @@
       "reportMarketCap": 3482885292032,
       "marketCapDiffPct": 0.01,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "gl-nvda",
@@ -1071,7 +1083,9 @@
       "reportMarketCap": 3658753507328,
       "marketCapDiffPct": 0.03,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "br-google",
@@ -1381,7 +1395,9 @@
       "reportMarketCap": 3496659648512,
       "marketCapDiffPct": 0.12,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-04",
+      "runTimestamp": "2026-12-04T17:00:44.407Z"
     },
     {
       "id": "ex-ltmns",
@@ -1411,7 +1427,9 @@
       "reportMarketCap": 1244931424256,
       "marketCapDiffPct": 0,
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "pr-cargill",
@@ -1438,7 +1456,9 @@
         "metricsNull": true
       },
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     },
     {
       "id": "pr-koch",
@@ -1684,7 +1704,9 @@
         "metricsNull": true
       },
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-04",
+      "runTimestamp": "2026-12-04T17:03:02.629Z"
     },
     {
       "id": "fk-xyz",
@@ -1707,7 +1729,9 @@
         "decisionPass": true
       },
       "pass": true,
-      "failed": []
+      "failed": [],
+      "runDate": "2026-12-03",
+      "runTimestamp": "2026-12-03T17:12:43.359Z"
     }
   ]
 }

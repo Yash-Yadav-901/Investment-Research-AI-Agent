@@ -54,12 +54,15 @@ export function scoreResolve(testCase, result) {
 /* ------------------------------ pipeline scoring ------------------------------ */
 
 // outcome = { ok, error, report, schemaValid, ms }
-export function scorePipeline(testCase, outcome, runIndex = 1, yahooRef = null) {
+export function scorePipeline(testCase, outcome, runIndex = 1, yahooRef = null, runInfo = null) {
     const exp = testCase.pipeline ?? {};
     const group = exp.private ? "private" : exp.expectPass ? "fake" : "public";
     const row = {
         id: testCase.id, input: testCase.input, category: testCase.category,
-        group, run: runIndex, ms: outcome.ms ?? null, ok: !!outcome.ok,
+        group, run: runIndex,
+        runDate: runInfo?.runDate ?? null,
+        runTimestamp: runInfo?.runTimestamp ?? null,
+        ms: outcome.ms ?? null, ok: !!outcome.ok,
         error: outcome.error ?? null, decision: null, confidence: null, metricsFilled: null,
         promptTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.promptTokens || 0), 0) : null,
         completionTokens: outcome.trace ? outcome.trace.steps.reduce((s, x) => s + (x.completionTokens || 0), 0) : null,
@@ -210,8 +213,11 @@ const fmt = (v, suffix = "") => (v === null || v === undefined ? "n/a" : `${v}${
 export function toMarkdown(summary, meta, resolveRows, pipelineRows = []) {
     const { resolve: r, pipeline: p } = summary;
     const lines = [];
+    const distinctRunKeys = new Set(pipelineRows.map((x) => x.runTimestamp || x.runDate).filter(Boolean));
+    const distinctRuns = distinctRunKeys.size || (pipelineRows.length > 0 ? 1 : 0);
     lines.push(`## Evaluation results${meta.dryRun ? " (DRY RUN: fake data, not real results)" : ""}`);
     lines.push("");
+    lines.push(`Rows come from ${distinctRuns} different run${distinctRuns === 1 ? "" : "s"}.`);
     lines.push(`- Date: ${meta.date}`);
     lines.push(`- Mode: ${meta.mode ?? "workflow"}`);
     if (meta.models && typeof meta.models === "object") {
@@ -255,6 +261,20 @@ export function toMarkdown(summary, meta, resolveRows, pipelineRows = []) {
         if (p.totalPromptTokens !== null) {
             lines.push(`| Tokens across runs (prompt / completion) | ${p.totalPromptTokens} / ${p.totalCompletionTokens} |`);
             lines.push(`| Total reviewer revisions | ${p.totalRevisions} |`);
+        }
+        if (pipelineRows.length > 0) {
+            lines.push("");
+            lines.push("| Company | Run Date | Decision | Metrics | Latency (s) | Tokens (in/out) | Revisions | Result |");
+            lines.push("|---|---|---|---|---|---|---|---|");
+            for (const x of pipelineRows) {
+                const rDate = x.runDate ?? meta.date ?? "n/a";
+                const dec = x.ok ? `${x.decision ?? "?"} (${x.confidence ?? "?"}%)` : "ERR";
+                const met = x.ok && x.metricsFilled !== null ? `${x.metricsFilled}/${METRIC_KEYS.length}` : "n/a";
+                const lat = typeof x.ms === "number" ? (x.ms / 1000).toFixed(1) : "n/a";
+                const tok = x.promptTokens !== null ? `${x.promptTokens}/${x.completionTokens}` : "n/a";
+                const rev = x.revisions !== null && x.revisions !== undefined ? String(x.revisions) : "n/a";
+                lines.push(`| ${x.input} | ${rDate} | ${dec} | ${met} | ${lat} | ${tok} | ${rev} | ${x.pass ? "PASS" : "FAIL"} |`);
+            }
         }
     }
 

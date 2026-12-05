@@ -103,20 +103,28 @@ async function main() {
         }
     }
 
+    const countRuns = (rows = []) => {
+        const keys = new Set(rows.map((r) => r.runTimestamp || r.runDate).filter(Boolean));
+        return keys.size || (rows.length > 0 ? 1 : 0);
+    };
+    const wfRuns = countRuns(wf.pipelineRows);
+    const maRuns = countRuns(ma.pipelineRows);
+
     const lines = [];
     lines.push("# Workflow vs Multi-Agent Comparison");
     lines.push("");
-    lines.push(`- Workflow run date: ${wf.meta?.date ?? "n/a"} | model: ${wf.meta?.model ?? "n/a"}`);
+    lines.push(`Rows come from ${wfRuns + maRuns} different runs (${wfRuns} workflow, ${maRuns} multiagent).`);
+    lines.push(`- Workflow latest update: ${wf.meta?.date ?? "n/a"} | model: ${wf.meta?.model ?? "n/a"}`);
     if (ma.meta?.models && typeof ma.meta.models === "object") {
-        lines.push(`- Multi-Agent run date: ${ma.meta?.date ?? "n/a"} | models: ${Object.entries(ma.meta.models).map(([k, v]) => `${k}=${v}`).join(", ")}`);
+        lines.push(`- Multi-Agent latest update: ${ma.meta?.date ?? "n/a"} | models: ${Object.entries(ma.meta.models).map(([k, v]) => `${k}=${v}`).join(", ")}`);
     } else {
-        lines.push(`- Multi-Agent run date: ${ma.meta?.date ?? "n/a"}`);
+        lines.push(`- Multi-Agent latest update: ${ma.meta?.date ?? "n/a"}`);
     }
     lines.push("");
     lines.push("## Per-Company Side-by-Side Comparison (WF / MA)");
     lines.push("");
-    lines.push("| Company | Category | Workflow Decision (Conf) | Multi-Agent Decision (Conf) | Metrics Filled | Latency (s) | Prompt Tokens | Completion Tokens | Revisions | Market-Cap Diff vs Yahoo | Verdict Differs |");
-    lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
+    lines.push("| Company | Category | Run Date | Workflow Decision (Conf) | Multi-Agent Decision (Conf) | Metrics Filled | Latency (s) | Prompt Tokens | Completion Tokens | Revisions | Market-Cap Diff vs Yahoo | Verdict Differs |");
+    lines.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
 
     let comparableCount = 0;
     const differingCompanies = [];
@@ -126,6 +134,7 @@ async function main() {
         const m = maById.get(id) ?? null;
         const name = w?.input || m?.input || id;
         const category = w?.category || m?.category || "n/a";
+        const dateCol = fmtPair(w?.runDate ?? wf.meta?.date ?? "n/a", m?.runDate ?? ma.meta?.date ?? "n/a");
 
         const wDec = fmtDecision(w);
         const mDec = fmtDecision(m);
@@ -150,7 +159,7 @@ async function main() {
             }
         }
 
-        lines.push(`| ${name} | ${category} | ${wDec} | ${mDec} | ${metricsCol} | ${latCol} | ${promptCol} | ${compCol} | ${revCol} | ${mcapCol} | ${diffCol} |`);
+        lines.push(`| ${name} | ${category} | ${dateCol} | ${wDec} | ${mDec} | ${metricsCol} | ${latCol} | ${promptCol} | ${compCol} | ${revCol} | ${mcapCol} | ${diffCol} |`);
     }
 
     const wfStats = computeModeStats(wf);

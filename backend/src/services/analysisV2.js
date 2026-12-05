@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { ChatGroq } from "@langchain/groq";
 import { searchYahoo } from "./resolveCompany.js";
-import { checkPrivateNewsSuggestsPublic } from "./privateGuardrail.js";
+import { verifyPublicListingFromNews, checkPrivateNewsSuggestsPublic } from "./privateGuardrail.js";
 import {
     baseModel,
     getLivePriceTool,
@@ -83,6 +83,16 @@ function extractTokens(raw) {
     };
 }
 
+function extractModelId(raw, llmInstance) {
+    return (
+        raw?.response_metadata?.model_name ||
+        raw?.response_metadata?.model ||
+        llmInstance?.model ||
+        llmInstance?.modelName ||
+        null
+    );
+}
+
 /* ---------- step 1: classify (small LLM call) ---------- */
 
 const ClassifySchema = z.object({
@@ -102,7 +112,7 @@ async function classifyWithUsage(companyName) {
         },
         { role: "user", content: `Company input: ${String(companyName).slice(0, 100)}` },
     ]);
-    return { parsed: res.parsed, ...extractTokens(res.raw) };
+    return { parsed: res.parsed, ...extractTokens(res.raw), model: extractModelId(res.raw, baseModel) };
 }
 
 async function classify(companyName) {
@@ -300,7 +310,7 @@ Rules:
         { role: "system", content: systemPrompt },
         { role: "user", content: JSON.stringify(compact) },
     ]);
-    return { parsed: res.parsed, ...extractTokens(res.raw) };
+    return { parsed: res.parsed, ...extractTokens(res.raw), model: extractModelId(res.raw, analystModel) };
 }
 
 async function analyst(args) {
@@ -339,12 +349,14 @@ async function assemble({ cls, data, mismatch, validationLimitations, analysis, 
     const newsAvailable = data.news?.status === "SUCCESS" && newsResults.length > 0;
 
     const limitations = [...validationLimitations];
-    const newsSuggestsPublic = isPrivate
-        ? await checkPrivateNewsSuggestsPublic(cls.cleanName, newsResults, verifyTicker)
-        : false;
+    const verifiedPublicMatch = isPrivate
+        ? await verifyPublicListingFromNews(cls.cleanName, newsResults, verifyTicker)
+        : null;
 
-    if (newsSuggestsPublic) {
-        limitations.push("News suggests this company may be publicly listed; the ticker could not be verified.");
+    if (verifiedPublicMatch) {
+        limitations.push(
+            `News suggests this company is listed as ${verifiedPublicMatch.yahooName} (${verifiedPublicMatch.ticker}). Search again with this ticker for a full analysis.`
+        );
     } else if (isPrivate) {
         limitations.push("Company is privately held — no public financial data available.");
     }
@@ -387,12 +399,10 @@ async function assemble({ cls, data, mismatch, validationLimitations, analysis, 
 
     return {
         metadata: {
-            ticker: isPrivate ? (newsSuggestsPublic ? "UNKNOWN" : "PRIVATE") : mismatch ? data.ticker : data.ticker,
+            ticker: isPrivate ? "PRIVATE" : data.ticker,
             companyName: p?.companyName ?? f?.companyName ?? cls.cleanName,
-            marketType: isPrivate ? (newsSuggestsPublic ? cls.market : "PRIVATE") : cls.market,
-            companySummary: newsSuggestsPublic
-                ? `${p?.companyName ?? f?.companyName ?? cls.cleanName} may be publicly listed, but its ticker could not be verified. Treat this report as unverified.`
-                : analysis.companySummary,
+            marketType: isPrivate ? "PRIVATE" : cls.market,
+            companySummary: analysis.companySummary,
         },
         verdict: { decision, confidenceScore: Math.max(0, Math.min(100, confidence)) },
         financialMetrics,
@@ -449,7 +459,7 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                     cache.cls = clsRes.parsed;
                     stepMap.set("classify", {
                         node: "classify",
-                        model: process.env.GROQ_MODEL || null,
+                        model: clsRes.model,
                         ms: Date.now() - tCls,
                         promptTokens: clsRes.promptTokens,
                         completionTokens: clsRes.completionTokens,
@@ -478,7 +488,7 @@ export async function researchAndAnalysisV2({ companyName, ticker }) {
                 cache.analysis = anRes.parsed;
                 stepMap.set("analyst", {
                     node: "analyst",
-                    model: process.env.GROQ_MODEL || null,
+                    model: anRes.model,
                     ms: Date.now() - tAn,
                     promptTokens: anRes.promptTokens,
                     completionTokens: anRes.completionTokens,

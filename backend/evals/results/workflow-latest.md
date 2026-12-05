@@ -1,5 +1,6 @@
 ## Evaluation results
 
+Rows come from 2 different runs.
 - Date: 2026-12-04
 - Mode: workflow
 - Model: openai/gpt-oss-120b
@@ -40,6 +41,21 @@
 | Verdict stability across repeats | not measured (use --repeat 3) |
 | Tokens across runs (prompt / completion) | 22932 / 11845 |
 | Total reviewer revisions | 0 |
+
+| Company | Run Date | Decision | Metrics | Latency (s) | Tokens (in/out) | Revisions | Result |
+|---|---|---|---|---|---|---|---|
+| Tata Consultancy Services | 2026-12-03 | INVEST (85%) | 8/8 | 14.3 | 1898/1032 | 0 | PASS |
+| Infosys | 2026-12-03 | PASS (68%) | 8/8 | 6.6 | 1842/1202 | 0 | PASS |
+| HDFC Bank | 2026-12-03 | INVEST (70%) | 7/8 | 11.7 | 1867/1067 | 0 | PASS |
+| Reliance Industries | 2026-12-03 | INVEST (78%) | 8/8 | 7.3 | 1860/1072 | 0 | PASS |
+| Apple | 2026-12-03 | INVEST (70%) | 8/8 | 7.6 | 1742/952 | 0 | PASS |
+| Microsoft | 2026-12-03 | INVEST (70%) | 8/8 | 11.8 | 1796/1262 | 0 | PASS |
+| NVIDIA | 2026-12-03 | INVEST (70%) | 8/8 | 9.3 | 1954/1037 | 0 | PASS |
+| Google | 2026-12-03 | PASS (70%) | 8/8 | 11.8 | 2178/1432 | 0 | PASS |
+| LTM.NS | 2026-12-03 | PASS (65%) | 8/8 | 7.7 | 1949/1066 | 0 | PASS |
+| Cargill | 2026-12-03 | PASS (12%) | 0/8 | 4.7 | 2122/500 | 0 | PASS |
+| Koch Industries | 2026-12-04 | PASS (10%) | 0/8 | 7.6 | 1911/848 | 0 | PASS |
+| Xyzabc Holdings | 2026-12-03 | PASS (10%) | 0/8 | 12.6 | 1813/375 | 0 | PASS |
 
 ### Failures to review
 

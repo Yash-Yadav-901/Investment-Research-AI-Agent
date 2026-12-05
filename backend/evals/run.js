@@ -165,6 +165,9 @@ function dryDrivers() {
 /* ----------------------------------- main ----------------------------------- */
 
 async function main() {
+    const runAt = new Date();
+    const runTimestamp = runAt.toISOString();
+    const runDate = runTimestamp.slice(0, 10);
     const drivers = DRY ? dryDrivers() : await liveDrivers();
     const cases = CASES.filter(
         (c) => !ONLY || c.id.toLowerCase().includes(ONLY) || c.input.toLowerCase().includes(ONLY)
@@ -222,7 +225,7 @@ async function main() {
                         : args.ticker;
                 if (refTicker) yahooRef = await drivers.fetchYahooQuote(refTicker);
             }
-            const row = scorePipeline(c, outcome, k, yahooRef);
+            const row = scorePipeline(c, outcome, k, yahooRef, { runDate, runTimestamp });
             pipelineRows.push(row);
             const mark = row.pass ? "PASS" : "FAIL";
             const mcapInfo = yahooRef
@@ -250,7 +253,7 @@ async function main() {
 
     const summary = summarize(resolveRows, pipelineRows);
     const meta = {
-        date: new Date().toISOString().slice(0, 10),
+        date: runDate,
         mode: MODE,
         ...(modelsMeta ? { models: modelsMeta } : { model: process.env.GROQ_MODEL }),
         dryRun: DRY,
