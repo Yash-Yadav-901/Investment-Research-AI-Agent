@@ -1,0 +1,65 @@
+---
+title: System Architecture
+---
+flowchart LR
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    subgraph Client["Frontend (Vercel)"]
+        FE["React 19 + Vite\nRedux + React Flow"]:::built
+    end
+
+    subgraph Server["Backend Express v5 (Render)"]
+        API["Routes: /health /user /workspace\n/company /report /chat"]:::built
+        RES["resolveCompany\n+ resolveLogic"]:::built
+        WF["analysisV2 (Default)\nANALYSIS_MODE=workflow"]:::built
+        MA["analysisMultiAgent\nANALYSIS_MODE=multiagent"]:::built
+        V1["analysysAndResearch (v1)\nUSE_V2=false"]:::built
+        PDF["Puppeteer PDF Export"]:::built
+        EXP["sourceCheck / checkSources\nEXPERIMENTAL (not in reports)"]:::planned
+    end
+
+    subgraph Data["Persistence & Cache"]
+        PG[("Neon Postgres\nPrisma + langgraph schema")]:::store
+        RD[("Redis Cache\n+ In-Memory Fallback")]:::store
+        VEC[("rag.document_chunks\nPLANNED (pgvector)")]:::planned
+    end
+
+    subgraph External["External APIs"]
+        CLK["Clerk Auth"]:::ext
+        GROQ["Groq LLM API"]:::llm
+        YF["Yahoo Finance"]:::ext
+        GFS["Google Finance / Screener"]:::ext
+        TAV["Tavily Search API"]:::ext
+        FHI["Finnhub / IndianAPI.in\nEXPERIMENTAL"]:::planned
+        GEM["Gemini Embeddings\nPLANNED"]:::planned
+    end
+
+    FE -->|"HTTPS + Clerk JWT"| API
+    API --> CLK
+    API --> RES
+    API --> WF
+    API --> MA
+    API --> V1
+    API --> PDF
+    API --> PG
+    API --> RD
+    API -->|"POST /api/v1/chat"| GROQ
+    RES --> YF
+    WF --> GROQ
+    WF --> YF
+    WF --> GFS
+    WF --> TAV
+    MA --> GROQ
+    MA --> YF
+    MA --> GFS
+    MA --> TAV
+    MA -.->|"Checkpoints"| PG
+    EXP -.->|"Optional startup/CLI check"| FHI
+    API -.->|"PLANNED RAG"| VEC
+    API -.->|"PLANNED RAG"| GEM
+
+    LEG["Legend: Blue=Built | Green=Store | Amber=External | Purple=LLM | Dashed=Planned/Experimental"]:::planned

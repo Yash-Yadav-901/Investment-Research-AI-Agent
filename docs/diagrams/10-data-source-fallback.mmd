@@ -1,0 +1,35 @@
+---
+title: Data Source & Fallback Chain
+---
+flowchart TD
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    subgraph PricePath["Live Price (getLivePriceTool)"]
+        P1["yahooFinance.quote()"]:::ext -->|"Fail / null"| P2["Yahoo v8 /finance/chart"]:::ext
+    end
+
+    subgraph FundPath["Fundamentals (getFundamentalsTool)"]
+        F1["yahooFinance.quoteSummary()"]:::ext -->|"Fail (e.g. cloud block)"| F2["Yahoo v10 direct crumb"]:::ext
+        F2 -->|"Fail"| F3["fetchGoogleFinanceFundamentals()\nRedis 6h check first"]:::built
+        F3 --> GF["Google Finance HTML (5s timeout)\nP/E, Market Cap, Net Margin"]:::ext
+        F3 --> SC["Screener.in HTML (INDIAN, 5s timeout)\nROE, Market Cap, Annual YoY Growth"]:::ext
+        GF --> SB["enforceSanityBounds()\nfundamentalsSource = fallback\ngrowthBasis = annual FY YoY"]:::built
+        SC --> SB
+        SB --> RC[("Redis SET 6h TTL\nfundamentals:fallback:v2:TICKER")]:::store
+    end
+
+    F1 -->|"Success"| RCAP[("recordLastMarketCap\nRedis 30d TTL")]:::store
+    SB --> VCAP["validateFallbackMarketCap()\nUS >= 1e8 & within 5x earlier"]:::built
+    RCAP -.-> VCAP
+
+    P1 --> VAL["validate(): namesMatch() mismatch check"]:::built
+    P2 --> VAL
+    VCAP --> VAL
+
+    EXP["EXPERIMENTAL (not used in reports):\nFinnhub (US) & IndianAPI.in (IN)\ncheckSources.js + CHECK_SOURCES_ON_START"]:::planned -.->|"Tested offline/startup only"| VAL
+
+    LEG["Legend: Amber=External | Blue=Built Code | Green=Redis | Dashed=Experimental (not wired into reports)"]:::planned

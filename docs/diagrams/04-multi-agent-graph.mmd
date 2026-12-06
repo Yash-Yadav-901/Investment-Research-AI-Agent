@@ -1,0 +1,36 @@
+---
+title: Multi-Agent LangGraph Topology (analysisMultiAgent.js)
+---
+flowchart TD
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    ST(["START"]) --> CLS["classify\nModel: gpt-oss-120b\n(skipped if ticker given)"]:::llm
+
+    CLS --> FP["fetchPrice\nYahoo price tool"]:::ext
+    CLS --> FF["fetchFundamentals\nYahoo / fallback"]:::ext
+    CLS --> FN["fetchNews\nTavily + fallback"]:::ext
+
+    FP --> VAL["validate\nWaits for all 3 fetch results\n+ namesMatch + cap sanity"]:::built
+    FF --> VAL
+    FN --> VAL
+
+    VAL --> FA["fundamentalsAnalyst\nModel: gpt-oss-20b\n(metrics + profile only)"]:::llm
+    FA -->|"revisionTarget == fundamentalsAnalyst"| REV["reviewer\nModel: gpt-oss-120b\n{approved, issues}"]:::llm
+    FA -->|"else"| NA["newsAnalyst\nModel: gpt-oss-20b\n(news only, sequential)"]:::llm
+    NA --> REV
+
+    REV -->|"!approved & high issue\n& revisions < 1 -> fundamentalsAnalyst"| FA
+    REV -->|"!approved & high issue\n& revisions < 1 -> newsAnalyst"| NA
+    REV -->|"approved or revisions >= 1"| SUP["supervisor\nModel: gpt-oss-120b\nverdict & rationale"]:::llm
+
+    SUP --> ASM["assemble\nShared v2Assemble code guardrails"]:::built
+    ASM --> ED(["END: report + trace"])
+
+    CP[("PostgresSaver\nschema: langgraph\nthread_id = runId")]:::store
+    CP -.->|"State checkpointed\nat every node boundary"| REV
+
+    LEG["Legend: Purple=LLM Role | Amber=Tools | Blue=Code | Green=Postgres Checkpoints"]:::planned

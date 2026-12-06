@@ -1,0 +1,37 @@
+---
+title: Non-Prisma Data Stores (Redis Keys & Postgres Schemas)
+---
+flowchart LR
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    subgraph Redis["Redis (node-redis + InMemoryCache fallback)"]
+        R1[("companyInfo:{key}:{userId}:{workspaceId}\nTTL: 10m (600s) | USER-SCOPED")]:::store
+        R2[("workspaces:{userId}\nTTL: 1h (3600s) | USER-SCOPED")]:::store
+        R3[("workspace:{userId}:{workspaceId}\nTTL: 1h (3600s) | USER-SCOPED")]:::store
+        R4[("resolve:v4:{normInput}\nTTL: 1h (3600s) | Shared")]:::store
+        R5[("fundamentals:fallback:v2:{TICKER}\nTTL: 6h (21600s) | Shared")]:::store
+        R6[("fundamentals:lastMarketCap:{TICKER}\nTTL: 30d (2592000s) | Shared")]:::store
+        R7[("run:{runId}\nTTL: 1h (3600s) | Multi-agent active lock")]:::store
+    end
+
+    subgraph PostgresExtra["Neon PostgreSQL (Non-Prisma Schemas)"]
+        LG[("langgraph.checkpoints\nTemporary run state (deleted on finish\n+ hourly orphan cleanup)")]:::store
+        RAG[("rag.document_chunks\nPLANNED (pgvector filings RAG)")]:::planned
+    end
+
+    APP["Backend Controllers & Services"]:::built
+    APP --> R1
+    APP --> R2
+    APP --> R3
+    APP --> R4
+    APP --> R5
+    APP --> R6
+    APP --> R7
+    APP --> LG
+    APP -.->|"PLANNED"| RAG
+
+    LEG["Legend: Green=Built Store | Dashed=PLANNED | USER-SCOPED keys prevent cross-tenant leaks"]:::planned

@@ -1,0 +1,44 @@
+---
+title: Backend Report Chat Flow (POST /api/v1/chat)
+---
+sequenceDiagram
+    autonumber
+    Note over UI,Groq: Legend: Built chat path (chat.controller.js) | Dashed = PLANNED RAG retrieval
+    participant UI as CompanyDashboard (React)
+    participant API as Express /api/v1/chat
+    participant Auth as Clerk getAuth()
+    participant Lim as In-Memory Rate Limit
+    participant DB as Neon Postgres (Prisma)
+    participant RAG as Neon rag.document_chunks (PLANNED)
+    participant Groq as Groq Chat API
+
+    UI->>API: POST /api/v1/chat { companyId, message, history }
+    API->>Auth: Verify userId
+    alt Missing userId
+        Auth-->>UI: 401 Unauthorized
+    end
+
+    API->>Lim: checkUserRateLimit(userId) (10 req / 60s)
+    alt Exceeded (resets on server restart)
+        Lim-->>UI: 429 Too many chat requests
+    end
+
+    API->>API: Validate companyId (>0), message (1-1000 chars), history.slice(-6)
+    alt Invalid input
+        API-->>UI: 400 Validation error
+    end
+
+    API->>DB: prisma.company.findFirst(id + workspace.ownerId == userId)
+    alt Not found or not owned
+        DB-->>UI: 404 Company not found
+    end
+    API->>API: Extract company.rawData.report (404 if absent)
+
+    rect rgb(241, 245, 249)
+        Note over API,RAG: PLANNED (not built): Embed question (Gemini) & fetch top-k chunks
+        API-->>RAG: Query pgvector top-k filing chunks (PLANNED)
+    end
+
+    API->>Groq: POST /openai/v1/chat/completions (GROQ_MODEL, max_tokens 600, 30s timeout)
+    Groq-->>API: 200 Assistant reply
+    API-->>UI: 200 { reply } (stateless, no DB Chat write)

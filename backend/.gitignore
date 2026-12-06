@@ -54,4 +54,8 @@ data/
 
 /src/generated/prisma
 
+# Planned RAG Documents
+rag_docs/
+rag_docs/**/*.pdf
+
 

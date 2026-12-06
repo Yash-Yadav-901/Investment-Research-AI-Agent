@@ -1,0 +1,49 @@
+---
+title: Database Schema ERD (Prisma / Neon PostgreSQL)
+---
+erDiagram
+    User ||--o{ Workspace : owns
+    Workspace ||--o{ Company : contains
+    Company ||--o{ Report : has
+    Company ||--o{ Chat : has
+
+    User {
+        String id PK "Clerk user ID"
+        String email UK
+        DateTime createdAt
+    }
+
+    Workspace {
+        Int id PK
+        String name
+        String ownerId FK
+        DateTime createdAt
+    }
+
+    Company {
+        Int id PK
+        Int workspaceId FK
+        String name
+        Json rawData "Stored report + trace"
+        Json companyNodeData "React Flow node pos/id"
+        DateTime createdAt
+    }
+
+    Report {
+        Int id PK
+        Int companyId FK
+        String filePath "Schema model (PDF currently streamed)"
+        DateTime createdAt
+    }
+
+    Chat {
+        Int id PK
+        Int companyId FK
+        String question "Schema model (chat currently stateless)"
+        String answer
+        DateTime createdAt
+    }
+
+    LEGEND {
+        String note "Legend: Exact tables/columns from backend/prisma/schema.prisma"
+    }

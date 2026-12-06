@@ -1,0 +1,48 @@
+---
+title: Report Request Sequence (Frontend to Saved Report)
+---
+sequenceDiagram
+    autonumber
+    Note over User,DB: Legend: Built end-to-end request flow (company_info.contoroller.js + CompanyInputBox.jsx)
+    actor User
+    participant UI as CompanyInputBox / Modal
+    participant API as Express (/api/v1/company)
+    participant Auth as Clerk getAuth()
+    participant Res as resolveCompany()
+    participant RD as Redis Cache
+    participant AI as analyze() [workflow | multiagent]
+    participant DB as Neon Postgres (Prisma)
+
+    User->>UI: Enter company name & click Analyze
+    UI->>API: POST /api/v1/company/resolve
+    API->>Auth: Verify session token
+    alt Unauthenticated
+        Auth-->>UI: 401 Unauthorized
+    end
+    API->>Res: resolveCompany(company_name)
+    Res-->>API: SINGLE | MULTIPLE | NO_MATCH
+    API-->>UI: 200 Resolution response
+
+    alt MULTIPLE candidates
+        UI->>UI: Open CompanyChoiceModal
+        User->>UI: Pick candidate, None of these, or refine query
+    end
+
+    UI->>API: POST /api/v1/company/create (name, workspaceId, ticker?)
+    API->>Auth: Verify userId
+    API->>DB: Verify workspace.ownerId == userId
+    alt Not owner or missing
+        DB-->>UI: 404 Workspace not found
+    end
+
+    API->>RD: GET companyInfo:{key}:{userId}:{workspaceId}
+    alt Cache HIT
+        RD-->>UI: 200 Cached company & report
+    else Cache MISS
+        API->>AI: Run workflow (default) or multiagent
+        AI-->>API: Validated report (InvestmentReportSchema)
+        API->>DB: prisma.company.create(rawData, companyNodeData)
+        API->>RD: SET companyInfo cache (TTL 10m) & DEL workspace cache
+        API-->>UI: 201 Created company + report
+    end
+    UI->>User: Render CompanyDashboard node on React Flow canvas

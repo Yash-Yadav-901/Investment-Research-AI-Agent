@@ -123,6 +123,12 @@ override.tf.json
 *_override.tf.json
 
 # =========================
+# Planned RAG Documents
+# =========================
+backend/rag_docs/
+backend/rag_docs/**/*.pdf
+
+# =========================
 # Ansible & Inventory
 # =========================
 inventory.ini

@@ -1,0 +1,30 @@
+---
+title: Company Resolution Flow (Code Only, No LLM)
+---
+flowchart TD
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    IN(["Input q (2-100 chars)"]) --> KEY["Cache key: resolve:v4:{normInput}"]:::built
+    KEY --> RGET{"Redis GET hit?"}
+    RGET -->|"Yes"| CACHED(["Return cached resolution"])
+
+    RGET -->|"Miss"| VARS["Build variants: q,\njoined words (if >=2), q.NS"]:::built
+    VARS --> YF["Parallel searchYahoo()\n(+ query1 direct fallback)"]:::ext
+    YF --> EMPTY{"0 quotes returned?"}
+    EMPTY -->|"Yes"| RETRY["Wait 2s & retry once"]:::built --> DEC
+    EMPTY -->|"No"| DEC["decide(q, mergedQuotes)\nDrop ETFs/funds, match symbols/names"]:::built
+
+    DEC --> CACHE{"mergedQuotes.length > 0?"}
+    CACHE -->|"Yes"| RSET["Redis SET EX 3600s (1h)"]:::store --> ROUTE
+    CACHE -->|"No (empty -> do NOT cache)"| ROUTE
+
+    ROUTE{"Result status?"}
+    ROUTE -->|"SINGLE"| CREATE["Auto-POST /company/create\n(skip LLM classifier)"]:::built
+    ROUTE -->|"MULTIPLE (<=5)"| MODAL["CompanyChoiceModal popup\nPick candidate | None of these | Refine"]:::built
+    ROUTE -->|"NO_MATCH"| CLS["Proceed to /create without ticker\n-> LLM classify handles public/private"]:::llm
+
+    LEG["Legend: Blue=Deterministic Code | Green=Redis | Amber=Yahoo Search | Purple=LLM Fallback"]:::planned

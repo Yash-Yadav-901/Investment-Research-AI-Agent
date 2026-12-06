@@ -91,7 +91,7 @@ const Home = () => {
               The <strong className="text-[#0F172A]">Investment Research AI Agent</strong> is an interactive web-based toolkit built for modern financial analysis. It leverages large language models (LLMs) to automatically ingest and parse company financials, construct intelligence dashboards, and present complex metrics inside high-fidelity modular Workspaces.
             </p>
             <p>
-              Unlike typical analytical software, our system is designed to be highly conversational. With Groq integration on the frontend, users can talk directly to their research agents, query balance sheets, calculate custom metrics, and request summary breakdowns instantly without round-trip data latency.
+              Unlike static dashboards, each company workspace includes report-grounded Q&A. With AI chat running securely on the backend, users can ask follow-up questions about saved company reports, balance sheets, catalysts, and risks while keeping all API keys server-side.
             </p>
           </div>
         </div>
@@ -112,8 +112,8 @@ const Home = () => {
             <li className="flex items-center gap-2 bg-white/10 p-2 rounded-lg border border-white/20">
               <span className="text-[#FCD34D] text-lg"><FaRobot /></span>
               <div>
-                <p className="font-black uppercase text-xs text-[#FCD34D]">Groq & Gemini APIs</p>
-                <p className="text-[11px] text-slate-100">Stateless chatbot & financial model processing</p>
+                <p className="font-black uppercase text-xs text-[#FCD34D]">Groq LLM via Backend</p>
+                <p className="text-[11px] text-slate-100">Backend-hosted AI chat &amp; structured report analysis</p>
               </div>
             </li>
             <li className="flex items-center gap-2 bg-white/10 p-2 rounded-lg border border-white/20">
@@ -166,9 +166,9 @@ const Home = () => {
           <div className="bg-[#22C55E] border-4 border-[#0F172A] p-6 rounded-2xl shadow-[5px_5px_0px_0px_#0F172A] flex flex-col justify-between">
             <div>
               <div className="text-[#0F172A] text-3xl mb-3"><FaComments /></div>
-              <h3 className="text-md font-black uppercase mb-2">Groq Chat Interface</h3>
+              <h3 className="text-md font-black uppercase mb-2">AI Report Chat</h3>
               <p className="text-xs font-bold text-slate-700">
-                Chat side-by-side with your data. The integrated Groq model provides instant, stateless calculations and breakdown responses.
+                Chat side-by-side with your saved report. The AI chat runs securely on the backend and answers questions strictly from the report data.
               </p>
             </div>
           </div>

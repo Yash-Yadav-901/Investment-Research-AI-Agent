@@ -1,0 +1,35 @@
+---
+title: Default Workflow V2 (analysisV2.js)
+---
+flowchart TD
+    classDef built fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#0F172A
+    classDef store fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef ext fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#0F172A
+    classDef llm fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#0F172A
+    classDef planned fill:#F1F5F9,stroke:#64748B,stroke-width:2px,stroke-dasharray:5 5,color:#334155
+
+    ST(["START: companyName, ticker?"]) --> CHK{"Ticker given?"}
+    CHK -->|"Yes (skip LLM)"| CLS_SKIP["cls = cleanName, isPublic=true"]:::built
+    CHK -->|"No"| CLS["classifyWithUsage LLM\nGROQ_MODEL | ClassifySchema"]:::llm
+
+    CLS_SKIP --> PUB{"cls.isPublic?"}
+    CLS --> PUB
+
+    PUB -->|"false (Private)"| PRIV_NEWS["getWebNewsTool\n(ticker = PRIVATE)"]:::ext
+    PUB -->|"true (Public)"| RTICK["resolveTicker()"]:::built
+    RTICK --> FETCH["Parallel: getLivePriceTool\n& getFundamentalsTool"]:::ext
+    FETCH --> MCAP["validateFallbackMarketCap\nor recordLastMarketCap"]:::built
+    MCAP --> NEWS["getWebNewsTool\n(+ fallback if < 3 usable)"]:::ext
+
+    PRIV_NEWS --> VAL["validate(): namesMatch check\n-> mismatch & limitations"]:::built
+    NEWS --> VAL
+
+    VAL --> AN["analystWithUsage LLM\nGROQ_MODEL | AnalystSchema"]:::llm
+    AN --> ASM["assemble(): numbers in code,\nURL whitelist, private guardrail"]:::built
+    ASM --> OUT(["Return report + trace\nsteps, revisions=0, compactData"])
+
+    AN -.->|"json_validate_failed / max tokens\n(retry 1x shorter prompt)"| AN
+    AN -.->|"Network error (max 2, 3s/6s)"| AN
+    AN -.->|"429 Rate Limit: wait retryAfterMs\n(max 2 retries, keeps cache)"| CLS
+
+    LEG["Legend: Blue=Code | Purple=LLM Call | Amber=External Data | Dashed=Retry Path"]:::planned
