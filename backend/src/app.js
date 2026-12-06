@@ -4,23 +4,26 @@ import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
 
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,https://investment-research-ai-agent-iota.vercel.app')
-  .split(',')
-  .map(o => o.trim());
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",") : []),
+]
+    .map((o) => (o || "").trim())
+    .filter(Boolean);
 
 app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (curl, Postman, mobile apps)
         if (!origin) return callback(null, true);
-        
-        const isAllowed = allowedOrigins.includes(origin) || 
-                          /^https?:\/\/localhost:\d+$/.test(origin) || 
-                          origin.endsWith('.vercel.app');
-                          
-        if (isAllowed) {
+
+        const isDevLocalhost =
+            process.env.NODE_ENV !== "production" &&
+            /^https?:\/\/localhost:\d+$/.test(origin);
+
+        if (allowedOrigins.includes(origin) || isDevLocalhost) {
             return callback(null, true);
         }
-        
+
         return callback(null, false);
     },
     credentials: true,

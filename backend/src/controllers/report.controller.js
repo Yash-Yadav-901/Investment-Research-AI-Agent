@@ -1,15 +1,16 @@
 import { asyncHandler } from "../utils/async_handler.js";
 import { ApiError } from "../utils/api_error.js";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
 import { getAuth } from "@clerk/express";
 import { renderReportHTML } from "../utils/reportContent.js";
 import puppeteer from "puppeteer";
 
-const prisma = new PrismaClient();
+const MAX_CONCURRENT_PDF_JOBS = 2;
+let activePdfJobs = 0;
 
 const generateReport = asyncHandler(async (req, res) => {
     const { userId } = getAuth(req);
-    console.log("[Report] generateReport request received:", { userId, params: req.params });
+    console.log("[Report] generateReport request received:", { params: req.params });
 
     if (!userId) {
         console.warn("[Report] generateReport failed: Unauthorized");
@@ -26,24 +27,37 @@ const generateReport = asyncHandler(async (req, res) => {
     });
 
     if (!company) {
-        console.warn(`[Report] Company ${companyId} not found in DB or not owned by user ${userId}`);
+        console.warn(`[Report] Company ${companyId} not found in DB or not owned by user`);
         throw new ApiError(404, "Company not found");
     }
 
-    console.log(`[Report] Rendering HTML report for "${company.name}" (ID: ${companyId})...`);
+    if (activePdfJobs >= MAX_CONCURRENT_PDF_JOBS) {
+        throw new ApiError(429, "PDF generator is busy. Please try again shortly.");
+    }
+
+    console.log(`[Report] Rendering HTML report for company ID ${companyId}...`);
     const html = renderReportHTML(company.rawData);
+    const safeFileBase = String(company.name || "").replace(/[^A-Za-z0-9_-]/g, "") || "report";
 
-    console.log(`[Report] Launching Puppeteer to generate PDF...`);
-    const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "networkidle0" });
-    const pdfBuffer = await page.pdf({ format: "A4" });
-    await browser.close();
+    activePdfJobs++;
+    let browser = null;
+    try {
+        console.log(`[Report] Launching Puppeteer to generate PDF (active=${activePdfJobs})...`);
+        browser = await puppeteer.launch({ args: ['--no-sandbox'] });
+        const page = await browser.newPage();
+        await page.setContent(html, { waitUntil: "networkidle0" });
+        const pdfBuffer = await page.pdf({ format: "A4" });
 
-    console.log(`[Report] PDF successfully generated for "${company.name}" (${pdfBuffer.length} bytes). Sending response...`);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename="${company.name}-report.pdf"`);
-    res.send(pdfBuffer);
+        console.log(`[Report] PDF generated (${pdfBuffer.length} bytes). Sending response...`);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="${safeFileBase}-report.pdf"`);
+        res.send(pdfBuffer);
+    } finally {
+        activePdfJobs = Math.max(0, activePdfJobs - 1);
+        if (browser) {
+            await browser.close().catch(() => {});
+        }
+    }
 });
 
 export { generateReport };

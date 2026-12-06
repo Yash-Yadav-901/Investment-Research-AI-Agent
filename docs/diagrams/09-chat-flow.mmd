@@ -39,6 +39,6 @@ sequenceDiagram
         API-->>RAG: Query pgvector top-k filing chunks (PLANNED)
     end
 
-    API->>Groq: POST /openai/v1/chat/completions (GROQ_MODEL, max_tokens 600, 30s timeout)
+    API->>Groq: POST /openai/v1/chat/completions (GROQ_MODEL || MODELS.chat, max_tokens 600, 30s timeout)
     Groq-->>API: 200 Assistant reply
     API-->>UI: 200 { reply } (stateless, no DB Chat write)

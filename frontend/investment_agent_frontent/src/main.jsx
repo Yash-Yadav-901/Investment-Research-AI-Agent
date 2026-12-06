@@ -39,25 +39,52 @@ const FullPageLoader = ({ message }) => {
 const ProtectedRoute = ({ children }) => {
   const { isSignedIn, isLoaded } = useAuth();
   const [isSynced, setIsSynced] = useState(false);
+  const [syncError, setSyncError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
+      let cancelled = false;
       const syncUser = async () => {
+        setSyncError(false);
         try {
           await axiosInstance.post('/api/v1/user/signup');
-          setIsSynced(true);
+          if (!cancelled) {
+            setIsSynced(true);
+          }
         } catch (error) {
           console.error("Failed to sync user with database:", error);
-          
-          setIsSynced(true);
+          if (!cancelled) {
+            setSyncError(true);
+          }
         }
       };
       syncUser();
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, retryCount]);
 
   if (!isLoaded) return <FullPageLoader message="Loading security..." />;
   if (!isSignedIn) return <Navigate to="/sign-in" replace />;
+  if (syncError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground px-4 text-center">
+        <p className="text-lg font-semibold mb-2">Unable to initialize your account</p>
+        <p className="text-sm text-muted-foreground mb-4">
+          Could not connect to the backend service. Please try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => setRetryCount((c) => c + 1)}
+          className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
   if (!isSynced) return <FullPageLoader message="Initializing account..." />;
   return children;
 };

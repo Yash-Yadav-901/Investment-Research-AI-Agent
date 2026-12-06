@@ -69,7 +69,7 @@ const Home = () => {
               </div>
               <div className="bg-[#3B82F6]/10 p-2 rounded-lg border-2 border-dashed border-[#3B82F6]/60 text-center flex items-center justify-center gap-2">
                 <FaRobot className="text-[#3B82F6]" />
-                <span className="text-[11px] font-black uppercase text-[#3B82F6]">Groq LLM Connected</span>
+                <span className="text-[11px] font-black uppercase text-[#3B82F6]">Powered by Groq</span>
               </div>
               <div className="bg-[#22C55E]/10 p-2 rounded-lg border-2 border-dashed border-[#22C55E]/60 text-center flex items-center justify-center gap-2">
                 <FaDatabase className="text-[#22C55E]" />

@@ -6,6 +6,10 @@ export const METRIC_KEYS = [
     "profitMargins", "returnOnEquity", "revenueGrowth", "earningsGrowth",
 ];
 
+export function shouldWriteLatest({ dry = false, full = false, only = "" } = {}) {
+    return !dry && (Boolean(full) || Boolean(only));
+}
+
 const up = (s) => String(s ?? "").toUpperCase();
 const pct = (n, d) => (d ? Math.round((1000 * n) / d) / 10 : null);
 const failedChecks = (checks) => Object.entries(checks).filter(([, v]) => v === false).map(([k]) => k);

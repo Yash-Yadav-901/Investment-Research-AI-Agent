@@ -1,19 +1,29 @@
 import { asyncHandler } from "../utils/async_handler.js";
 import { ApiResponse } from "../utils/api_response.js";
 import { ApiError } from "../utils/api_error.js";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
 import { getAuth } from "@clerk/express";
-
-const prisma = new PrismaClient();
+import { MODELS } from "../config/models.js";
 
 const CHAT_RATE_LIMIT = 10;
 const CHAT_WINDOW_MS = 60 * 1000;
 const userChatTimestamps = new Map();
 
+function pruneExpiredChatTimestamps(now) {
+    for (const [key, timestamps] of userChatTimestamps.entries()) {
+        const fresh = timestamps.filter((ts) => now - ts < CHAT_WINDOW_MS);
+        if (fresh.length === 0) {
+            userChatTimestamps.delete(key);
+        } else if (fresh.length !== timestamps.length) {
+            userChatTimestamps.set(key, fresh);
+        }
+    }
+}
+
 function checkUserRateLimit(userId) {
     const now = Date.now();
-    const prev = userChatTimestamps.get(userId) || [];
-    const recent = prev.filter((ts) => now - ts < CHAT_WINDOW_MS);
+    pruneExpiredChatTimestamps(now);
+    const recent = userChatTimestamps.get(userId) || [];
 
     if (recent.length >= CHAT_RATE_LIMIT) {
         userChatTimestamps.set(userId, recent);
@@ -102,7 +112,7 @@ const chatWithReport = asyncHandler(async (req, res) => {
         throw new ApiError(500, "Chat failed. Please try again.");
     }
 
-    const modelName = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+    const modelName = process.env.GROQ_MODEL || MODELS.chat;
     const isGptOss = modelName.includes("gpt-oss");
     const companyName = report?.metadata?.companyName || company.name || "the company";
 

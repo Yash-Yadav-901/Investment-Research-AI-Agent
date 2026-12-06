@@ -26,3 +26,8 @@ variable "my_ip" {
   description = "Your public IP address for SSH and Nagios access"
   type        = string
 }
+
+variable "public_key_path" {
+  description = "Path to the SSH public key (.pub) file"
+  type        = string
+}

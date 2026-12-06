@@ -34,21 +34,45 @@ function normalizeQuery(str) {
         .join(" ");
 }
 
-async function searchYahoo(q) {
+async function withTimeout(promise, ms, label) {
+    let timer;
     try {
-        const res = await yahooFinance.search(q, { quotesCount: 10, newsCount: 0 });
+        return await Promise.race([
+            promise,
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+            }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function searchYahoo(q, { yahooClient = yahooFinance, fetchFn = fetch, yahooTimeoutMs = 6000, fallbackTimeoutMs = 5000 } = {}) {
+    try {
+        const res = await withTimeout(
+            yahooClient.search(q, { quotesCount: 10, newsCount: 0 }),
+            yahooTimeoutMs,
+            "yahooFinance.search"
+        );
         return Array.isArray(res?.quotes) ? res.quotes : [];
     } catch (err) {
         console.warn(`[resolveCompany] yahooFinance.search failed for "${q}", attempting direct search fallback:`, err?.message);
         try {
-            const fallbackRes = await fetch(
+            const fallbackRes = await fetchFn(
                 `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=10&newsCount=0`,
-                { headers: BROWSER_HEADERS }
+                {
+                    headers: BROWSER_HEADERS,
+                    signal: AbortSignal.timeout(fallbackTimeoutMs),
+                }
             );
+            if (!fallbackRes.ok) {
+                throw new Error(`Direct search fallback HTTP ${fallbackRes.status}`);
+            }
             const fallbackJson = await fallbackRes.json();
             return Array.isArray(fallbackJson?.quotes) ? fallbackJson.quotes : [];
         } catch (fallbackErr) {
-            console.error(`[resolveCompany] Direct search fallback also failed for "${q}":`, fallbackErr);
+            console.error(`[resolveCompany] Direct search fallback also failed for "${q}":`, fallbackErr?.message || fallbackErr);
             return [];
         }
     }

@@ -8,30 +8,18 @@ const errorHandler = (err, req, res, next) => {
         stack: err.stack || ""
     });
 
-    let error= err;
+    const isAppError = err instanceof ApiError;
+    const statusCode = isAppError && err.statusCode ? err.statusCode : 500;
+    const hideDetails = !isAppError || statusCode >= 500;
 
-    if(!(error instanceof ApiError)){
-        const statusCode = error.statusCode || 500;
-        const message = error.message || "Internal Server Error";
-        error = new ApiError(
-            statusCode,
-            message,
-            error?.errors || [],
-            error.stack || ""
-        )
-    }
-
-    const response = {
-        ...error,
-        message : error.message || "Internal Server Error",
-        ...(process.env.NODE_ENV === "development" ? 
-            { stack : error.stack} : {}
-        )
-
-    }
-
-    return res.status(error.statusCode ).json(response);
-}
+    return res.status(statusCode).json({
+        statusCode,
+        data: null,
+        success: false,
+        message: hideDetails ? "Something went wrong" : (err.message || "Request failed"),
+        errors: hideDetails ? [] : (err.errors || []),
+    });
+};
 
 
 export { errorHandler };

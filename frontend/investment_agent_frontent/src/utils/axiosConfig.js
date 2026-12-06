@@ -8,6 +8,9 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
     async (config) => {
+        if (typeof config.url === "string" && /^\/api\/v1\/company\/(create|update\b)/.test(config.url)) {
+            config.timeout = 150000;
+        }
         try {
             
             const token = await window.Clerk?.session?.getToken();

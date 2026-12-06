@@ -111,15 +111,6 @@ export function decide(input, quotes) {
         }
     }
 
-    // 2b. exact ticker match (e.g. "LTM.NS", "INFY.BO", "RELIANCE.NS")
-    if (/^[A-Za-z0-9&-]{1,15}\.(NS|BO)$/i.test(q)) {
-        const hit = equities.find((e) => e.symbol.toUpperCase() === q.toUpperCase());
-        if (hit) {
-            const group = allGroups.find((g) => g.listings.includes(hit));
-            return single(group, qLower);
-        }
-    }
-
     // 3. bare ticker-like input (e.g. "LTM", "HAL", "TCS"):
     //    find every company that uses this symbol on any exchange.
     //    Same company on several exchanges -> pick one. Different companies -> ask the user.

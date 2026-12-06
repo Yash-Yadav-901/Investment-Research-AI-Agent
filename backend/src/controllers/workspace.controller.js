@@ -1,12 +1,23 @@
 import { asyncHandler } from "../utils/async_handler.js";
 import { ApiResponse } from "../utils/api_response.js";
 import { ApiError } from "../utils/api_error.js";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
 import { getAuth } from '@clerk/express';
 import { redisClient } from "../../redis/index.js";
 
-
-const prisma = new PrismaClient();
+function parseWorkspaceName(value, fieldLabel = "Workspace name") {
+    if (typeof value !== "string") {
+        throw new ApiError(400, `${fieldLabel} must be a string`);
+    }
+    const trimmed = value.trim();
+    if (!trimmed) {
+        throw new ApiError(400, `${fieldLabel} is required`);
+    }
+    if (trimmed.length > 60) {
+        throw new ApiError(400, `${fieldLabel} must be 60 characters or fewer`);
+    }
+    return trimmed;
+}
 
 const createWorkspace = asyncHandler(async (req, res) => {
     const { name } = req.body;
@@ -15,9 +26,7 @@ const createWorkspace = asyncHandler(async (req, res) => {
 
     console.log("[Workspace] createWorkspace request:", { name, userId });
 
-    if (!name) {
-        throw new ApiError(400, "Workspace name is required");
-    }
+    const validName = parseWorkspaceName(name, "Workspace name");
 
     if (!userId) {
         throw new ApiError(401, "Unauthorized");
@@ -26,7 +35,7 @@ const createWorkspace = asyncHandler(async (req, res) => {
     try {
         const workspace = await prisma.workspace.create({
             data: {
-                name,
+                name: validName,
                 ownerId: userId,
             },
         });
@@ -43,6 +52,7 @@ const createWorkspace = asyncHandler(async (req, res) => {
         return res.status(201).json(new ApiResponse(201, workspace, "Workspace created successfully"));
     }
     catch (error) { 
+        if (error instanceof ApiError) throw error;
         console.log("Error while creating workspace:", error);
         throw new ApiError(500, "Error while creating workspace");
     }
@@ -87,6 +97,7 @@ const getWorkspaces = asyncHandler(async (req, res) => {
 
         return res.status(200).json(new ApiResponse(200, workspaces, "Workspaces fetched successfully"));
     } catch (error) {
+        if (error instanceof ApiError) throw error;
         console.log("Error while fetching workspaces:", error);
         throw new ApiError(500, "Error while fetching workspaces");
     }
@@ -100,9 +111,10 @@ const updateWorkspaceName = asyncHandler(async (req, res) => {
 
     console.log("[Workspace] updateWorkspaceName request:", { workspaceId, newName, userId });
 
-    if (!workspaceId || !newName) {
-        throw new ApiError(400, "Workspace ID and new name are required");
+    if (!workspaceId) {
+        throw new ApiError(400, "Workspace ID is required");
     }
+    const validNewName = parseWorkspaceName(newName, "New workspace name");
     if (isNaN(parsedId)) {
         throw new ApiError(400, "Workspace ID must be a number");
     }
@@ -122,9 +134,9 @@ const updateWorkspaceName = asyncHandler(async (req, res) => {
 
         const updatedWorkspace = await prisma.workspace.update({
             where: { id: parsedId },
-            data: { name: newName },
+            data: { name: validNewName },
         });
-        console.log(`[Workspace] Updated workspace ${parsedId} name to "${newName}"`);
+        console.log(`[Workspace] Updated workspace ${parsedId} name to "${validNewName}"`);
 
         // Invalidate workspaces list and workspace detail caches
         try {
@@ -188,6 +200,7 @@ const deleteWorkspace = asyncHandler(async (req, res) => {
 
         return res.status(200).json(new ApiResponse(200, null, "Workspace deleted successfully"));
     } catch (error) {
+        if (error instanceof ApiError) throw error;
         throw new ApiError(500, "Error while deleting workspace");
     }
 });
@@ -258,6 +271,7 @@ const getWorkspaceAndCompaniesByWorkspaceId = asyncHandler(async (req, res) => {
         );
     }
     catch (error) {
+        if (error instanceof ApiError) throw error;
         throw new ApiError(500, "Error while fetching workspace and companies");
     }
 

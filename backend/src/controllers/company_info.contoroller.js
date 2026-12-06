@@ -1,15 +1,25 @@
 import { asyncHandler } from "../utils/async_handler.js";
 import { ApiResponse } from "../utils/api_response.js";
 import { ApiError } from "../utils/api_error.js";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
 import { getAuth } from '@clerk/express';
 import { researchAndAnalysis, RateLimitError } from "../services/analysysAndResearch.js";
 import { researchAndAnalysisV2 } from "../services/analysisV2.js";
 import { researchAndAnalysisMultiAgent } from "../services/analysisMultiAgent.js";
 import { resolveCompany } from "../services/resolveCompany.js";
 import { redisClient } from "../../redis/index.js";
+import { consumeAnalysisQuota } from "../lib/analysisRateLimit.js";
 
-const prisma = new PrismaClient();
+async function enforceAnalysisQuota(userId, res) {
+    const quota = await consumeAnalysisQuota({ userId, store: redisClient });
+    if (!quota.allowed) {
+        res.setHeader("Retry-After", String(quota.retryAfter));
+        throw new ApiError(
+            429,
+            `Hourly analysis limit reached (${quota.limit} per hour). Please try again later.`
+        );
+    }
+}
 
 const analyze = async (args) => {
     const mode = (process.env.ANALYSIS_MODE || "workflow").toLowerCase();
@@ -103,6 +113,8 @@ const createCompanyInfo = asyncHandler(async (req, res) => {
 
     console.log(`[Company] Cache MISS for ${key} -> Initiating AI analysis workflow for "${company_name}" (ticker: ${ticker || "none"}, USE_V2: ${process.env.USE_V2 !== "false"})...`);
 
+    await enforceAnalysisQuota(userId, res);
+
     try {
         const analysisResult = await analyze(
             ticker ? { companyName: company_name, ticker, userId } : { companyName: company_name, userId }
@@ -180,6 +192,8 @@ const updateCompanyInfo = asyncHandler(async (req, res) => {
             storedTicker = JSON.parse(companyExists.rawData)?.report?.metadata?.ticker;
         } catch (e) {}
     }
+
+    await enforceAnalysisQuota(userId, res);
 
     try {
         console.log(`[Company] Re-running AI research for company "${companyExists.name}" (ID: ${companyId}) (USE_V2: ${process.env.USE_V2 !== "false"})...`);
@@ -270,6 +284,7 @@ const removeCompanyInfo = asyncHandler(async (req, res) => {
             new ApiResponse(200, null, "Company info removed successfully")
         );
     } catch (error) {
+        if (error instanceof ApiError) throw error;
         console.error("Error in removeCompanyInfo:", error);
         throw new ApiError(500, "Something went wrong in removeCompanyInfo");
     }

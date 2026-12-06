@@ -1,8 +1,11 @@
 // eval/selftest.js  -  checks the scoring logic itself. Run: node eval/selftest.js
 import assert from "node:assert/strict";
 import { CASES } from "./dataset.js";
-import { scoreResolve, scorePipeline, summarize, toMarkdown } from "./evalCore.js";
+import { scoreResolve, scorePipeline, summarize, toMarkdown, shouldWriteLatest } from "./evalCore.js";
 import { checkPrivateNewsSuggestsPublic, verifyPublicListingFromNews } from "../src/services/privateGuardrail.js";
+import { InMemoryCache } from "../redis/index.js";
+import { consumeAnalysisQuota } from "../src/lib/analysisRateLimit.js";
+import { searchYahoo } from "../src/services/resolveCompany.js";
 
 let n = 0;
 const t = (name, fn) => { const r = fn(); if (r && typeof r.then === "function") throw new Error("Use tAsync"); n++; console.log("ok  ", name); };
@@ -239,4 +242,75 @@ await tAsync("private guardrail: Koch Industries + Koch Industries Inc sanity ch
     assert.deepEqual(verified, { ticker: "KOCH", yahooName: "Koch Industries Inc" });
 });
 
+t("evals: shouldWriteLatest only writes *-latest for --full or --only (never dry-run)", () => {
+    assert.equal(shouldWriteLatest({ dry: false, full: false, only: "" }), false);
+    assert.equal(shouldWriteLatest({ dry: true, full: true, only: "tata" }), false);
+    assert.equal(shouldWriteLatest({ dry: false, full: true, only: "" }), true);
+    assert.equal(shouldWriteLatest({ dry: false, full: false, only: "tata" }), true);
+});
+
+await tAsync("ratelimit: consumeAnalysisQuota blocks 6th request with Retry-After and isolates users", async () => {
+    const cache = new InMemoryCache(100);
+    for (let i = 1; i <= 5; i++) {
+        const res = await consumeAnalysisQuota({ userId: "user_a", limit: 5, windowSeconds: 3600, store: cache });
+        assert.equal(res.allowed, true);
+        assert.equal(res.remaining, 5 - i);
+    }
+    const blocked = await consumeAnalysisQuota({ userId: "user_a", limit: 5, windowSeconds: 3600, store: cache });
+    assert.equal(blocked.allowed, false);
+    assert.equal(blocked.remaining, 0);
+    assert.ok(blocked.retryAfter >= 1 && blocked.retryAfter <= 3600);
+
+    const otherUser = await consumeAnalysisQuota({ userId: "user_b", limit: 5, windowSeconds: 3600, store: cache });
+    assert.equal(otherUser.allowed, true);
+    assert.equal(otherUser.remaining, 4);
+});
+
+await tAsync("redis fallback: InMemoryCache evicts oldest key when reaching maxSize", async () => {
+    const small = new InMemoryCache(3);
+    await small.set("k1", "1");
+    await small.set("k2", "2");
+    await small.set("k3", "3");
+    await small.set("k4", "4");
+    assert.equal(await small.get("k1"), null);
+    assert.equal(await small.get("k2"), "2");
+    assert.equal(await small.get("k4"), "4");
+});
+
+await tAsync("resolveCompany: searchYahoo falls back on slow yahooFinance and aborts slow fallback", async () => {
+    const neverYahoo = { search: () => new Promise(() => {}) };
+    const okFetch = async () => ({
+        ok: true,
+        json: async () => ({ quotes: [{ symbol: "MOCK" }] }),
+    });
+    const fallbackQuotes = await searchYahoo("mock", {
+        yahooClient: neverYahoo,
+        fetchFn: okFetch,
+        yahooTimeoutMs: 25,
+        fallbackTimeoutMs: 500,
+    });
+    assert.deepEqual(fallbackQuotes, [{ symbol: "MOCK" }]);
+
+    const badStatusFetch = async () => ({ ok: false, status: 503 });
+    const badStatusQuotes = await searchYahoo("mock", {
+        yahooClient: neverYahoo,
+        fetchFn: badStatusFetch,
+        yahooTimeoutMs: 25,
+        fallbackTimeoutMs: 500,
+    });
+    assert.deepEqual(badStatusQuotes, []);
+
+    const slowFetch = (_url, { signal }) => new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+    });
+    const timedOutQuotes = await searchYahoo("mock", {
+        yahooClient: neverYahoo,
+        fetchFn: slowFetch,
+        yahooTimeoutMs: 25,
+        fallbackTimeoutMs: 30,
+    });
+    assert.deepEqual(timedOutQuotes, []);
+});
+
 console.log(`\n${n} checks passed`);
+process.exit(0);
